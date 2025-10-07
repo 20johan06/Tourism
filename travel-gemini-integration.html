@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TravelEase + Gemini AI Integration</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #2c3e50, #3498db);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .integration-demo {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            padding: 30px;
+        }
+        
+        .chat-section {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+        }
+        
+        .travel-features {
+            background: #e8f5e8;
+            border-radius: 12px;
+            padding: 20px;
+        }
+        
+        .feature-btn {
+            background: linear-gradient(135deg, #27ae60, #229954);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin: 5px;
+            font-size: 14px;
+            transition: transform 0.2s ease;
+        }
+        
+        .feature-btn:hover {
+            transform: translateY(-2px);
+        }
+        
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .action-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .action-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 15px rgba(0,0,0,0.15);
+        }
+        
+        .status-bar {
+            background: #2c3e50;
+            color: white;
+            padding: 10px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #27ae60;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🌟 TravelEase + Gemini AI</h1>
+            <p>Your intelligent travel companion powered by Google Gemini</p>
+        </div>
+        
+        <div class="status-bar">
+            <div class="status-indicator">
+                <div class="status-dot"></div>
+                <span id="gemini-status">Initializing Gemini AI...</span>
+            </div>
+            <div>
+                <span id="conversation-count">0 active conversations</span>
+            </div>
+        </div>
+        
+        <div class="integration-demo">
+            <!-- Chat Section -->
+            <div class="chat-section">
+                <h2>🤖 AI Travel Assistant</h2>
+                <p>Ask about destinations, planning, budgets, or anything travel-related!</p>
+                
+                <div id="travel-chat-container" style="margin-top: 20px;"></div>
+            </div>
+            
+            <!-- Travel Features -->
+            <div class="travel-features">
+                <h2>✈️ Smart Travel Features</h2>
+                <p>Click any feature to get AI-powered assistance:</p>
+                
+                <button class="feature-btn" onclick="askTravelQuestion('destination')">
+                    🏝️ Destination Recommendations
+                </button>
+                <button class="feature-btn" onclick="askTravelQuestion('itinerary')">
+                    📅 Itinerary Planning
+                </button>
+                <button class="feature-btn" onclick="askTravelQuestion('budget')">
+                    💰 Budget Planning
+                </button>
+                <button class="feature-btn" onclick="askTravelQuestion('weather')">
+                    🌤️ Weather & Best Time
+                </button>
+                <button class="feature-btn" onclick="askTravelQuestion('culture')">
+                    🎭 Local Culture & Customs
+                </button>
+                <button class="feature-btn" onclick="askTravelQuestion('food')">
+                    🍜 Food & Dining
+                </button>
+                <button class="feature-btn" onclick="askTravelQuestion('transport')">
+                    🚗 Transportation
+                </button>
+                <button class="feature-btn" onclick="askTravelQuestion('emergency')">
+                    🆘 Emergency Info
+                </button>
+            </div>
+        </div>
+        
+        <!-- Quick Actions -->
+        <div style="padding: 0 30px 30px;">
+            <h2>⚡ Quick Travel Actions</h2>
+            <div class="quick-actions">
+                <div class="action-card" onclick="quickAction('plan-weekend')">
+                    <h3>🌟 Plan Weekend Trip</h3>
+                    <p>Get a complete weekend itinerary</p>
+                </div>
+                <div class="action-card" onclick="quickAction('budget-trip')">
+                    <h3>💸 Budget Travel Tips</h3>
+                    <p>Save money on your travels</p>
+                </div>
+                <div class="action-card" onclick="quickAction('solo-travel')">
+                    <h3>🎒 Solo Travel Guide</h3>
+                    <p>Safe solo travel advice</p>
+                </div>
+                <div class="action-card" onclick="quickAction('family-trip')">
+                    <h3>👨‍👩‍👧‍👦 Family Vacation</h3>
+                    <p>Kid-friendly destinations</p>
+                </div>
+                <div class="action-card" onclick="quickAction('adventure')">
+                    <h3>🏔️ Adventure Travel</h3>
+                    <p>Thrilling experiences</p>
+                </div>
+                <div class="action-card" onclick="quickAction('cultural')">
+                    <h3>🏛️ Cultural Tours</h3>
+                    <p>Heritage and history</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Include Gemini AI Integration -->
+    <script src="gemini-ai/config/gemini-config.js"></script>
+    <script src="gemini-ai/services/geminiService.js"></script>
+    <script src="gemini-ai/components/ChatUI.js"></script>
+    <script src="gemini-ai/utils/ServiceManager.js"></script>
+    
+    <script>
+        let travelChatUI;
+        let conversationCount = 0;
+        
+        // Initialize the travel-focused AI integration
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeTravelAI();
+        });
+        
+        async function initializeTravelAI() {
+            console.log('🚀 Initializing TravelEase AI...');
+            
+            try {
+                // Initialize Gemini service
+                const service = GeminiServiceManager.initService('travel-assistant');
+                
+                // Check service health
+                const status = await GeminiServiceManager.getHealthStatus();
+                updateGeminiStatus(status);
+                
+                // Initialize travel chat UI
+                travelChatUI = new GeminiChatUI('travel-chat-container', {
+                    title: '🌍 Travel AI Assistant',
+                    placeholder: 'Ask me about travel plans, destinations, tips...',
+                    height: '400px',
+                    enableStreaming: true,
+                    enableImageUpload: true,
+                    conversationId: 'travel-session-' + Date.now()
+                });
+                
+                // Set up travel-focused welcome message
+                setTimeout(() => {
+                    sendWelcomeMessage();
+                }, 1000);
+                
+                console.log('✅ TravelEase AI initialized successfully!');
+                
+            } catch (error) {
+                console.error('❌ Failed to initialize TravelEase AI:', error);
+                updateGeminiStatus({ status: 'error', error: error.message });
+            }
+        }
+        
+        function updateGeminiStatus(status) {
+            const statusElement = document.getElementById('gemini-status');
+            
+            if (status.status === 'healthy') {
+                statusElement.textContent = '✅ Gemini AI Connected';
+                statusElement.style.color = '#27ae60';
+            } else if (status.status === 'error') {
+                statusElement.textContent = '❌ Connection Error';
+                statusElement.style.color = '#e74c3c';
+            } else {
+                statusElement.textContent = '⚠️ Initializing...';
+                statusElement.style.color = '#f39c12';
+            }
+        }
+        
+        function sendWelcomeMessage() {
+            if (travelChatUI) {
+                // Simulate AI welcome message
+                travelChatUI.addMessage(
+                    `🌟 Welcome to TravelEase AI! I'm your intelligent travel companion.\n\n` +
+                    `I can help you with:\n` +
+                    `✈️ Destination recommendations\n` +
+                    `📅 Itinerary planning\n` +
+                    `💰 Budget optimization\n` +
+                    `🏨 Accommodation suggestions\n` +
+                    `🍜 Local food experiences\n` +
+                    `🚗 Transportation options\n\n` +
+                    `What would you like to explore today?`,
+                    'ai'
+                );
+            }
+        }
+        
+        async function askTravelQuestion(category) {
+            const questions = {
+                destination: "What are some amazing travel destinations you'd recommend based on current trends and hidden gems?",
+                itinerary: "Help me create a detailed 7-day itinerary for a memorable vacation. What should I consider?",
+                budget: "What are the best strategies for budget travel without compromising on experiences?",
+                weather: "How do I plan travel around weather patterns and find the best times to visit different destinations?",
+                culture: "What should I know about local cultures and customs when traveling to new countries?",
+                food: "Guide me through experiencing authentic local cuisine safely while traveling.",
+                transport: "What are the most efficient and cost-effective transportation options for travelers?",
+                emergency: "What emergency information and safety tips should every traveler know?"
+            };
+            
+            const question = questions[category];
+            if (question && travelChatUI) {
+                // Add user question to chat
+                travelChatUI.addMessage(question, 'user');
+                
+                // Get AI response
+                try {
+                    const response = await GeminiServiceManager.smartChat(
+                        question,
+                        {
+                            systemPrompt: "You are a helpful travel assistant with expertise in global destinations, local cultures, budget travel, and travel safety. Provide practical, actionable advice.",
+                            userProfile: { interests: ['travel', 'culture', 'adventure'] }
+                        }
+                    );
+                    
+                    if (response.success) {
+                        travelChatUI.addMessage(response.response, 'ai');
+                        updateConversationCount();
+                    } else {
+                        travelChatUI.addMessage("Sorry, I encountered an issue. Please try again.", 'ai');
+                    }
+                } catch (error) {
+                    console.error('Travel question error:', error);
+                    travelChatUI.addMessage("I'm having trouble connecting right now. Please try again later.", 'ai');
+                }
+            }
+        }
+        
+        async function quickAction(actionType) {
+            const prompts = {
+                'plan-weekend': "Create a detailed weekend travel itinerary for a memorable 2-3 day trip. Include activities, dining, and logistics.",
+                'budget-trip': "Share comprehensive budget travel tips and strategies to maximize experiences while minimizing costs.",
+                'solo-travel': "Provide a complete guide for safe and enjoyable solo travel, including destination recommendations and safety tips.",
+                'family-trip': "Suggest family-friendly destinations and activities that cater to both adults and children of different ages.",
+                'adventure': "Recommend thrilling adventure travel experiences and destinations for adrenaline seekers.",
+                'cultural': "Guide me through the best cultural and heritage destinations with rich history and authentic experiences."
+            };
+            
+            const prompt = prompts[actionType];
+            if (prompt && travelChatUI) {
+                // Add the quick action request
+                travelChatUI.addMessage(`Quick Action: ${actionType.replace('-', ' ')}`, 'user');
+                
+                try {
+                    const response = await GeminiServiceManager.smartChat(
+                        prompt,
+                        {
+                            systemPrompt: "You are an expert travel consultant. Provide detailed, practical, and personalized travel advice with specific recommendations.",
+                            userProfile: { preferences: [actionType] }
+                        }
+                    );
+                    
+                    if (response.success) {
+                        travelChatUI.addMessage(response.response, 'ai');
+                        updateConversationCount();
+                    }
+                } catch (error) {
+                    console.error('Quick action error:', error);
+                    travelChatUI.addMessage("Unable to process request right now. Please try again.", 'ai');
+                }
+            }
+        }
+        
+        function updateConversationCount() {
+            conversationCount++;
+            document.getElementById('conversation-count').textContent = 
+                `${conversationCount} active conversations`;
+        }
+        
+        // Integration with existing TravelEase features
+        function integrateWithExistingFeatures() {
+            // This function can be expanded to integrate with your existing features
+            console.log('🔗 Integrating with existing TravelEase features...');
+            
+            // Example: Listen for existing feature interactions
+            document.addEventListener('travel-feature-used', function(event) {
+                const featureData = event.detail;
+                
+                // Enhance with AI insights
+                enhanceFeatureWithAI(featureData);
+            });
+        }
+        
+        async function enhanceFeatureWithAI(featureData) {
+            // Example of how to enhance existing features with AI
+            if (featureData.type === 'destination-selected') {
+                const aiInsight = await GeminiServiceManager.smartChat(
+                    `Provide insider tips and local insights for ${featureData.destination}`,
+                    { systemPrompt: "You are a local travel expert." }
+                );
+                
+                if (aiInsight.success) {
+                    // Display AI insights alongside existing feature
+                    showAIInsight(aiInsight.response);
+                }
+            }
+        }
+        
+        function showAIInsight(insight) {
+            // Create or update AI insight display
+            let insightDiv = document.getElementById('ai-insight');
+            if (!insightDiv) {
+                insightDiv = document.createElement('div');
+                insightDiv.id = 'ai-insight';
+                insightDiv.style.cssText = `
+                    position: fixed;
+                    bottom: 20px;
+                    right: 20px;
+                    background: white;
+                    padding: 20px;
+                    border-radius: 10px;
+                    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+                    max-width: 300px;
+                    z-index: 1000;
+                `;
+                document.body.appendChild(insightDiv);
+            }
+            
+            insightDiv.innerHTML = `
+                <h4>🤖 AI Insight</h4>
+                <p>${insight}</p>
+                <button onclick="this.parentElement.remove()" style="
+                    background: #e74c3c;
+                    color: white;
+                    border: none;
+                    padding: 5px 10px;
+                    border-radius: 5px;
+                    cursor: pointer;
+                    float: right;
+                ">Close</button>
+            `;
+        }
+        
+        // Initialize integration
+        integrateWithExistingFeatures();
+    </script>
+</body>
+</html>

@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Budget Helper - TravelEase</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-gradient-to-br from-green-50 to-emerald-100 min-h-screen">
+    <!-- Header -->
+    <header class="bg-white shadow-sm border-b">
+        <div class="container mx-auto px-4 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-blue-600 rounded-xl flex items-center justify-center">
+                        <i class="fas fa-plane text-white text-lg"></i>
+                    </div>
+                    <h1 class="text-2xl font-bold text-gray-900">TravelEase</h1>
+                </div>
+                <nav class="flex items-center space-x-6">
+                    <a href="index.html.html" class="text-gray-600 hover:text-blue-600 transition-colors">Home</a>
+                    <a href="features-clean.html" class="text-gray-600 hover:text-blue-600 transition-colors">Features</a>
+                    <a href="profile.html" class="text-gray-600 hover:text-blue-600 transition-colors">Profile</a>
+                    <a href="contact.html" class="text-gray-600 hover:text-blue-600 transition-colors">Contact</a>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-4 py-8">
+        <!-- Feature Header -->
+        <div class="text-center mb-8">
+            <div class="w-20 h-20 bg-green-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                <i class="fas fa-dollar-sign text-green-600 text-3xl"></i>
+            </div>
+            <h1 class="text-4xl font-bold text-gray-900 mb-2">Budget Helper & Currency Converter</h1>
+            <p class="text-xl text-gray-600">Smart money management for your travels</p>
+        </div>
+
+        <div class="max-w-6xl mx-auto">
+            <!-- Budget Overview -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+                <!-- Total Budget -->
+                <div class="bg-white rounded-2xl shadow-lg p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-semibold text-gray-900">Total Budget</h3>
+                        <i class="fas fa-wallet text-blue-600 text-xl"></i>
+                    </div>
+                    <p class="text-3xl font-bold text-blue-600" id="totalBudget">₹50,000</p>
+                    <p class="text-sm text-gray-600 mt-2">Mumbai Trip - 7 days</p>
+                </div>
+
+                <!-- Spent Amount -->
+                <div class="bg-white rounded-2xl shadow-lg p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-semibold text-gray-900">Spent</h3>
+                        <i class="fas fa-credit-card text-red-600 text-xl"></i>
+                    </div>
+                    <p class="text-3xl font-bold text-red-600" id="spentAmount">₹18,750</p>
+                    <p class="text-sm text-gray-600 mt-2">62.5% remaining</p>
+                </div>
+
+                <!-- Daily Average -->
+                <div class="bg-white rounded-2xl shadow-lg p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-semibold text-gray-900">Daily Average</h3>
+                        <i class="fas fa-chart-line text-green-600 text-xl"></i>
+                    </div>
+                    <p class="text-3xl font-bold text-green-600" id="dailyAverage">₹6,250</p>
+                    <p class="text-sm text-gray-600 mt-2">Suggested: ₹7,142</p>
+                </div>
+            </div>
+
+            <!-- Currency Converter -->
+            <div class="bg-white rounded-2xl shadow-lg p-6 mb-8">
+                <h2 class="text-2xl font-bold text-gray-900 mb-6 flex items-center">
+                    <i class="fas fa-exchange-alt text-blue-600 mr-3"></i>
+                    Currency Converter
+                </h2>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-end">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Amount</label>
+                        <input type="number" id="amount" value="1000" 
+                               class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">From</label>
+                        <select id="fromCurrency" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500">
+                            <option value="INR">Indian Rupee (₹)</option>
+                            <option value="USD">US Dollar ($)</option>
+                            <option value="EUR">Euro (€)</option>
+                            <option value="GBP">British Pound (£)</option>
+                            <option value="JPY">Japanese Yen (¥)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">To</label>
+                        <select id="toCurrency" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500">
+                            <option value="USD">US Dollar ($)</option>
+                            <option value="INR">Indian Rupee (₹)</option>
+                            <option value="EUR">Euro (€)</option>
+                            <option value="GBP">British Pound (£)</option>
+                            <option value="JPY">Japanese Yen (¥)</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="mt-6 p-4 bg-blue-50 rounded-xl">
+                    <div class="text-center">
+                        <p class="text-lg text-gray-700">Converted Amount:</p>
+                        <p class="text-3xl font-bold text-blue-600" id="convertedAmount">$12.00</p>
+                        <p class="text-sm text-gray-600 mt-2">Exchange rate: 1 INR = 0.012 USD</p>
+                    </div>
+                </div>
+                
+                <button onclick="convertCurrency()" 
+                        class="w-full mt-4 bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-6 rounded-xl transition-colors">
+                    Convert Currency
+                </button>
+            </div>
+
+            <!-- Expense Tracking -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+                <!-- Add Expense -->
+                <div class="bg-white rounded-2xl shadow-lg p-6">
+                    <h3 class="text-xl font-bold text-gray-900 mb-4 flex items-center">
+                        <i class="fas fa-plus text-green-600 mr-3"></i>
+                        Add Expense
+                    </h3>
+                    
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Description</label>
+                            <input type="text" id="expenseDescription" placeholder="Hotel, Food, Transport, etc." 
+                                   class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-green-500">
+                        </div>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Amount (₹)</label>
+                                <input type="number" id="expenseAmount" placeholder="0.00" 
+                                       class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-green-500">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Category</label>
+                                <select id="expenseCategory" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-green-500">
+                                    <option value="accommodation">Accommodation</option>
+                                    <option value="food">Food & Dining</option>
+                                    <option value="transport">Transportation</option>
+                                    <option value="activities">Activities</option>
+                                    <option value="shopping">Shopping</option>
+                                    <option value="other">Other</option>
+                                </select>
+                            </div>
+                        </div>
+                        <button onclick="addExpense()" 
+                                class="w-full bg-green-600 hover:bg-green-700 text-white font-semibold py-3 px-6 rounded-xl transition-colors">
+                            Add Expense
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Recent Expenses -->
+                <div class="bg-white rounded-2xl shadow-lg p-6">
+                    <h3 class="text-xl font-bold text-gray-900 mb-4 flex items-center">
+                        <i class="fas fa-list text-blue-600 mr-3"></i>
+                        Recent Expenses
+                    </h3>
+                    
+                    <div id="expensesList" class="space-y-3 max-h-64 overflow-y-auto">
+                        <div class="flex items-center justify-between p-3 bg-gray-50 rounded-xl">
+                            <div>
+                                <p class="font-medium">Hotel Taj</p>
+                                <p class="text-sm text-gray-600">Accommodation • Today</p>
+                            </div>
+                            <p class="font-bold text-red-600">₹8,500</p>
+                        </div>
+                        <div class="flex items-center justify-between p-3 bg-gray-50 rounded-xl">
+                            <div>
+                                <p class="font-medium">Dinner at Leopold Cafe</p>
+                                <p class="text-sm text-gray-600">Food & Dining • Today</p>
+                            </div>
+                            <p class="font-bold text-red-600">₹2,150</p>
+                        </div>
+                        <div class="flex items-center justify-between p-3 bg-gray-50 rounded-xl">
+                            <div>
+                                <p class="font-medium">Uber to Gateway of India</p>
+                                <p class="text-sm text-gray-600">Transportation • Yesterday</p>
+                            </div>
+                            <p class="font-bold text-red-600">₹350</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Spending Analytics -->
+            <div class="bg-white rounded-2xl shadow-lg p-6">
+                <h3 class="text-xl font-bold text-gray-900 mb-6 flex items-center">
+                    <i class="fas fa-chart-pie text-purple-600 mr-3"></i>
+                    Spending Analytics
+                </h3>
+                
+                <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+                    <div class="text-center p-4 bg-blue-50 rounded-xl">
+                        <div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-2">
+                            <i class="fas fa-bed text-blue-600"></i>
+                        </div>
+                        <p class="text-sm font-medium text-gray-700">Accommodation</p>
+                        <p class="text-lg font-bold text-blue-600">₹8,500</p>
+                        <p class="text-xs text-gray-500">45%</p>
+                    </div>
+                    <div class="text-center p-4 bg-green-50 rounded-xl">
+                        <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-2">
+                            <i class="fas fa-utensils text-green-600"></i>
+                        </div>
+                        <p class="text-sm font-medium text-gray-700">Food</p>
+                        <p class="text-lg font-bold text-green-600">₹4,200</p>
+                        <p class="text-xs text-gray-500">22%</p>
+                    </div>
+                    <div class="text-center p-4 bg-yellow-50 rounded-xl">
+                        <div class="w-12 h-12 bg-yellow-100 rounded-full flex items-center justify-center mx-auto mb-2">
+                            <i class="fas fa-car text-yellow-600"></i>
+                        </div>
+                        <p class="text-sm font-medium text-gray-700">Transport</p>
+                        <p class="text-lg font-bold text-yellow-600">₹3,200</p>
+                        <p class="text-xs text-gray-500">17%</p>
+                    </div>
+                    <div class="text-center p-4 bg-purple-50 rounded-xl">
+                        <div class="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-2">
+                            <i class="fas fa-ticket-alt text-purple-600"></i>
+                        </div>
+                        <p class="text-sm font-medium text-gray-700">Activities</p>
+                        <p class="text-lg font-bold text-purple-600">₹1,850</p>
+                        <p class="text-xs text-gray-500">10%</p>
+                    </div>
+                    <div class="text-center p-4 bg-pink-50 rounded-xl">
+                        <div class="w-12 h-12 bg-pink-100 rounded-full flex items-center justify-center mx-auto mb-2">
+                            <i class="fas fa-shopping-bag text-pink-600"></i>
+                        </div>
+                        <p class="text-sm font-medium text-gray-700">Shopping</p>
+                        <p class="text-lg font-bold text-pink-600">₹800</p>
+                        <p class="text-xs text-gray-500">4%</p>
+                    </div>
+                    <div class="text-center p-4 bg-gray-50 rounded-xl">
+                        <div class="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-2">
+                            <i class="fas fa-ellipsis-h text-gray-600"></i>
+                        </div>
+                        <p class="text-sm font-medium text-gray-700">Other</p>
+                        <p class="text-lg font-bold text-gray-600">₹200</p>
+                        <p class="text-xs text-gray-500">2%</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const exchangeRates = {
+            INR: { USD: 0.012, EUR: 0.011, GBP: 0.0095, JPY: 1.8 },
+            USD: { INR: 83.5, EUR: 0.92, GBP: 0.79, JPY: 150 },
+            EUR: { INR: 91, USD: 1.09, GBP: 0.86, JPY: 163 },
+            GBP: { INR: 105, USD: 1.27, EUR: 1.16, JPY: 189 },
+            JPY: { INR: 0.56, USD: 0.0067, EUR: 0.0061, GBP: 0.0053 }
+        };
+
+        function convertCurrency() {
+            const amount = parseFloat(document.getElementById('amount').value);
+            const fromCurrency = document.getElementById('fromCurrency').value;
+            const toCurrency = document.getElementById('toCurrency').value;
+            
+            if (!amount || amount <= 0) {
+                alert('Please enter a valid amount');
+                return;
+            }
+            
+            if (fromCurrency === toCurrency) {
+                document.getElementById('convertedAmount').textContent = amount.toFixed(2);
+                return;
+            }
+            
+            const rate = exchangeRates[fromCurrency][toCurrency];
+            const convertedAmount = amount * rate;
+            
+            document.getElementById('convertedAmount').textContent = convertedAmount.toFixed(2);
+        }
+
+        function addExpense() {
+            const description = document.getElementById('expenseDescription').value;
+            const amount = parseFloat(document.getElementById('expenseAmount').value);
+            const category = document.getElementById('expenseCategory').value;
+            
+            if (!description || !amount || amount <= 0) {
+                alert('Please fill in all fields with valid values');
+                return;
+            }
+            
+            // Add to expenses list
+            const expensesList = document.getElementById('expensesList');
+            const newExpense = document.createElement('div');
+            newExpense.className = 'flex items-center justify-between p-3 bg-gray-50 rounded-xl';
+            newExpense.innerHTML = `
+                <div>
+                    <p class="font-medium">${description}</p>
+                    <p class="text-sm text-gray-600">${category.charAt(0).toUpperCase() + category.slice(1)} • Just now</p>
+                </div>
+                <p class="font-bold text-red-600">₹${amount.toFixed(0)}</p>
+            `;
+            
+            expensesList.insertBefore(newExpense, expensesList.firstChild);
+            
+            // Clear form
+            document.getElementById('expenseDescription').value = '';
+            document.getElementById('expenseAmount').value = '';
+            
+            alert('Expense added successfully!');
+        }
+
+        // Initialize currency converter
+        document.addEventListener('DOMContentLoaded', function() {
+            convertCurrency();
+        });
+    </script>
+</body>
+</html>

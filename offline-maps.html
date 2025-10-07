@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TravelEase - Offline Maps (India)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Custom styling for map container */
+        #map {
+            height: 70vh;
+            width: 100%;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        }
+        
+        .location-card {
+            transition: all 0.3s ease;
+            transform: translateY(0);
+        }
+        
+        .location-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+        }
+        
+        .search-card {
+            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.95);
+        }
+        
+        /* Animation for loading */
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .loading-pulse {
+            animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        
+        /* Custom scrollbar */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 10px;
+        }
+        
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #94a3b8;
+            border-radius: 10px;
+        }
+        
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #64748b;
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-blue-50 via-white to-indigo-50">
+    
+    <!-- Header -->
+    <div class="bg-white shadow-sm border-b">
+        <div class="container mx-auto px-4 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-4">
+                    <button onclick="window.history.back()" 
+                            class="p-2 hover:bg-gray-100 rounded-full transition-colors duration-200">
+                        <i class="fas fa-arrow-left text-gray-600"></i>
+                    </button>
+                    <div>
+                        <h1 class="text-2xl font-bold text-gray-900">Offline Maps</h1>
+                        <p class="text-sm text-gray-600">Explore India with interactive maps</p>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-3">
+                    <div class="flex items-center space-x-2 text-sm text-green-600 bg-green-50 px-3 py-1 rounded-full">
+                        <i class="fas fa-wifi text-xs"></i>
+                        <span>Online Mode</span>
+                    </div>
+                    <button onclick="toggleOfflineMode()" 
+                            class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors duration-200">
+                        <i class="fas fa-download mr-2"></i>
+                        Download for Offline
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container mx-auto px-4 py-6">
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+            
+            <!-- Search and Controls Panel -->
+            <div class="lg:col-span-1">
+                <div class="space-y-6">
+                    
+                    <!-- Search Card -->
+                    <div class="search-card rounded-xl p-6 shadow-lg">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-4">
+                            <i class="fas fa-search mr-2 text-blue-600"></i>
+                            Search Locations
+                        </h3>
+                        
+                        <!-- Search Input -->
+                        <div class="relative mb-4">
+                            <input type="text" 
+                                   id="searchInput" 
+                                   placeholder="Search cities, attractions..." 
+                                   class="w-full px-4 py-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent pl-10">
+                            <i class="fas fa-search absolute left-3 top-3.5 text-gray-400"></i>
+                        </div>
+                        
+                        <!-- Quick Search Buttons -->
+                        <div class="grid grid-cols-2 gap-2 mb-4">
+                            <button onclick="searchLocation('Mumbai')" 
+                                    class="px-3 py-2 bg-blue-50 text-blue-700 rounded-lg hover:bg-blue-100 transition-colors text-sm">
+                                Mumbai
+                            </button>
+                            <button onclick="searchLocation('Delhi')" 
+                                    class="px-3 py-2 bg-blue-50 text-blue-700 rounded-lg hover:bg-blue-100 transition-colors text-sm">
+                                Delhi
+                            </button>
+                            <button onclick="searchLocation('Bangalore')" 
+                                    class="px-3 py-2 bg-blue-50 text-blue-700 rounded-lg hover:bg-blue-100 transition-colors text-sm">
+                                Bangalore
+                            </button>
+                            <button onclick="searchLocation('Kolkata')" 
+                                    class="px-3 py-2 bg-blue-50 text-blue-700 rounded-lg hover:bg-blue-100 transition-colors text-sm">
+                                Kolkata
+                            </button>
+                        </div>
+                        
+                        <!-- Current Location -->
+                        <button onclick="getCurrentLocation()" 
+                                class="w-full px-4 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors duration-200">
+                            <i class="fas fa-crosshairs mr-2"></i>
+                            Current Location
+                        </button>
+                    </div>
+                    
+                    <!-- Map Controls -->
+                    <div class="bg-white rounded-xl p-6 shadow-lg">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-4">
+                            <i class="fas fa-layer-group mr-2 text-blue-600"></i>
+                            Map Layers
+                        </h3>
+                        
+                        <div class="space-y-3">
+                            <label class="flex items-center cursor-pointer">
+                                <input type="radio" name="mapType" value="roadmap" checked 
+                                       onchange="changeMapType(this.value)" 
+                                       class="text-blue-600 focus:ring-blue-500">
+                                <span class="ml-3 text-sm text-gray-700">Street Map</span>
+                            </label>
+                            <label class="flex items-center cursor-pointer">
+                                <input type="radio" name="mapType" value="satellite" 
+                                       onchange="changeMapType(this.value)" 
+                                       class="text-blue-600 focus:ring-blue-500">
+                                <span class="ml-3 text-sm text-gray-700">Satellite</span>
+                            </label>
+                            <label class="flex items-center cursor-pointer">
+                                <input type="radio" name="mapType" value="hybrid" 
+                                       onchange="changeMapType(this.value)" 
+                                       class="text-blue-600 focus:ring-blue-500">
+                                <span class="ml-3 text-sm text-gray-700">Hybrid</span>
+                            </label>
+                            <label class="flex items-center cursor-pointer">
+                                <input type="radio" name="mapType" value="terrain" 
+                                       onchange="changeMapType(this.value)" 
+                                       class="text-blue-600 focus:ring-blue-500">
+                                <span class="ml-3 text-sm text-gray-700">Terrain</span>
+                            </label>
+                        </div>
+                        
+                        <hr class="my-4">
+                        
+                        <div class="space-y-3">
+                            <label class="flex items-center cursor-pointer">
+                                <input type="checkbox" id="showTraffic" onchange="toggleTraffic()" 
+                                       class="text-blue-600 focus:ring-blue-500">
+                                <span class="ml-3 text-sm text-gray-700">Traffic Layer</span>
+                            </label>
+                            <label class="flex items-center cursor-pointer">
+                                <input type="checkbox" id="showTransit" onchange="toggleTransit()" 
+                                       class="text-blue-600 focus:ring-blue-500">
+                                <span class="ml-3 text-sm text-gray-700">Public Transit</span>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <!-- Popular Destinations -->
+                    <div class="bg-white rounded-xl p-6 shadow-lg">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-4">
+                            <i class="fas fa-star mr-2 text-yellow-500"></i>
+                            Popular Destinations
+                        </h3>
+                        
+                        <div class="space-y-3 max-h-60 overflow-y-auto custom-scrollbar">
+                            <div class="location-card p-3 border border-gray-100 rounded-lg cursor-pointer hover:border-blue-300" 
+                                 onclick="goToLocation(28.6139, 77.2090, 'Red Fort, New Delhi')">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-10 h-10 bg-red-100 rounded-lg flex items-center justify-center">
+                                        <i class="fas fa-landmark text-red-600"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-medium text-gray-900">Red Fort</h4>
+                                        <p class="text-xs text-gray-500">New Delhi</p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="location-card p-3 border border-gray-100 rounded-lg cursor-pointer hover:border-blue-300" 
+                                 onclick="goToLocation(27.1751, 78.0421, 'Taj Mahal, Agra')">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-10 h-10 bg-pink-100 rounded-lg flex items-center justify-center">
+                                        <i class="fas fa-mosque text-pink-600"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-medium text-gray-900">Taj Mahal</h4>
+                                        <p class="text-xs text-gray-500">Agra</p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="location-card p-3 border border-gray-100 rounded-lg cursor-pointer hover:border-blue-300" 
+                                 onclick="goToLocation(19.0760, 72.8777, 'Gateway of India, Mumbai')">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
+                                        <i class="fas fa-archway text-blue-600"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-medium text-gray-900">Gateway of India</h4>
+                                        <p class="text-xs text-gray-500">Mumbai</p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="location-card p-3 border border-gray-100 rounded-lg cursor-pointer hover:border-blue-300" 
+                                 onclick="goToLocation(26.9124, 75.7873, 'Hawa Mahal, Jaipur')">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-10 h-10 bg-orange-100 rounded-lg flex items-center justify-center">
+                                        <i class="fas fa-city text-orange-600"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-medium text-gray-900">Hawa Mahal</h4>
+                                        <p class="text-xs text-gray-500">Jaipur</p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="location-card p-3 border border-gray-100 rounded-lg cursor-pointer hover:border-blue-300" 
+                                 onclick="goToLocation(15.2993, 74.1240, 'Goa Beaches')">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-10 h-10 bg-teal-100 rounded-lg flex items-center justify-center">
+                                        <i class="fas fa-umbrella-beach text-teal-600"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-medium text-gray-900">Goa Beaches</h4>
+                                        <p class="text-xs text-gray-500">Goa</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Map Container -->
+            <div class="lg:col-span-3">
+                <div class="bg-white rounded-xl p-4 shadow-lg">
+                    <div class="flex items-center justify-between mb-4">
+                        <h2 class="text-xl font-semibold text-gray-900">
+                            <i class="fas fa-map-marked-alt mr-2 text-blue-600"></i>
+                            Interactive Map of India
+                        </h2>
+                        <div class="flex items-center space-x-2">
+                            <button onclick="fullscreenMap()" 
+                                    class="p-2 text-gray-600 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors">
+                                <i class="fas fa-expand"></i>
+                            </button>
+                            <button onclick="downloadMapArea()" 
+                                    class="p-2 text-gray-600 hover:text-green-600 hover:bg-green-50 rounded-lg transition-colors">
+                                <i class="fas fa-download"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Map Loading State -->
+                    <div id="mapLoading" class="flex items-center justify-center h-96 bg-gray-50 rounded-lg">
+                        <div class="text-center">
+                            <div class="loading-pulse mb-4">
+                                <i class="fas fa-map text-4xl text-blue-600"></i>
+                            </div>
+                            <p class="text-gray-600">Loading Interactive Map...</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Google Map -->
+                    <div id="map" style="display: none;"></div>
+                </div>
+                
+                <!-- Map Info Panel -->
+                <div class="bg-white rounded-xl p-4 shadow-lg mt-4">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="text-center">
+                            <div class="text-2xl font-bold text-blue-600" id="currentZoom">10</div>
+                            <p class="text-sm text-gray-600">Zoom Level</p>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-2xl font-bold text-green-600" id="currentLocation">India</div>
+                            <p class="text-sm text-gray-600">Current View</p>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-2xl font-bold text-purple-600" id="offlineStatus">Online</div>
+                            <p class="text-sm text-gray-600">Map Status</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Offline Mode Modal -->
+    <div id="offlineModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl">
+            <div class="text-center">
+                <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-download text-green-600 text-2xl"></i>
+                </div>
+                <h3 class="text-xl font-bold text-gray-900 mb-2">Download Map for Offline Use</h3>
+                <p class="text-gray-600 mb-6">Select an area to download for offline access</p>
+                
+                <div class="space-y-3 mb-6">
+                    <button onclick="downloadCity('Mumbai')" 
+                            class="w-full px-4 py-3 bg-blue-50 text-blue-700 rounded-lg hover:bg-blue-100 transition-colors">
+                        <i class="fas fa-building mr-2"></i>
+                        Mumbai City
+                    </button>
+                    <button onclick="downloadCity('Delhi')" 
+                            class="w-full px-4 py-3 bg-blue-50 text-blue-700 rounded-lg hover:bg-blue-100 transition-colors">
+                        <i class="fas fa-landmark mr-2"></i>
+                        Delhi NCR
+                    </button>
+                    <button onclick="downloadCity('Custom')" 
+                            class="w-full px-4 py-3 bg-green-50 text-green-700 rounded-lg hover:bg-green-100 transition-colors">
+                        <i class="fas fa-crop-alt mr-2"></i>
+                        Select Custom Area
+                    </button>
+                </div>
+                
+                <div class="flex space-x-3">
+                    <button onclick="closeOfflineModal()" 
+                            class="flex-1 px-4 py-2 text-gray-600 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
+                        Cancel
+                    </button>
+                    <button onclick="startDownload()" 
+                            class="flex-1 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors">
+                        Start Download
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Google Maps JavaScript API -->
+    <script>
+        let map;
+        let trafficLayer;
+        let transitLayer;
+        let currentMarker;
+        let geocoder;
+
+        // Initialize Google Maps
+        function initMap() {
+            // Hide loading and show map
+            document.getElementById('mapLoading').style.display = 'none';
+            document.getElementById('map').style.display = 'block';
+            
+            // Initialize map centered on India
+            map = new google.maps.Map(document.getElementById('map'), {
+                zoom: 5,
+                center: { lat: 20.5937, lng: 78.9629 }, // Center of India
+                mapTypeId: 'roadmap',
+                styles: [
+                    {
+                        featureType: 'all',
+                        elementType: 'geometry.fill',
+                        stylers: [{ weight: '2.00' }]
+                    },
+                    {
+                        featureType: 'all',
+                        elementType: 'geometry.stroke',
+                        stylers: [{ color: '#9c9c9c' }]
+                    },
+                    {
+                        featureType: 'all',
+                        elementType: 'labels.text',
+                        stylers: [{ visibility: 'on' }]
+                    }
+                ],
+                restriction: {
+                    latLngBounds: {
+                        north: 35.5,
+                        south: 6.4,
+                        west: 68.1,
+                        east: 97.4,
+                    },
+                    strictBounds: true,
+                },
+            });
+
+            // Initialize services
+            geocoder = new google.maps.Geocoder();
+            trafficLayer = new google.maps.TrafficLayer();
+            transitLayer = new google.maps.TransitLayer();
+
+            // Add map event listeners
+            map.addListener('zoom_changed', function() {
+                document.getElementById('currentZoom').textContent = map.getZoom();
+            });
+
+            map.addListener('center_changed', function() {
+                reverseGeocode(map.getCenter());
+            });
+
+            // Initialize search functionality
+            initializeSearch();
+            
+            // Add some default markers for popular places
+            addPopularPlaceMarkers();
+        }
+
+        // Initialize search functionality
+        function initializeSearch() {
+            const searchInput = document.getElementById('searchInput');
+            
+            searchInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    searchLocation(this.value);
+                }
+            });
+        }
+
+        // Search for a location
+        function searchLocation(location) {
+            if (!location) return;
+            
+            geocoder.geocode({
+                address: location + ', India',
+                componentRestrictions: { country: 'IN' }
+            }, function(results, status) {
+                if (status === 'OK') {
+                    map.setCenter(results[0].geometry.location);
+                    map.setZoom(12);
+                    
+                    // Remove previous marker
+                    if (currentMarker) {
+                        currentMarker.setMap(null);
+                    }
+                    
+                    // Add new marker
+                    currentMarker = new google.maps.Marker({
+                        position: results[0].geometry.location,
+                        map: map,
+                        title: results[0].formatted_address,
+                        animation: google.maps.Animation.DROP
+                    });
+                    
+                    // Add info window
+                    const infoWindow = new google.maps.InfoWindow({
+                        content: `
+                            <div class="p-2">
+                                <h3 class="font-semibold text-gray-900">${results[0].formatted_address}</h3>
+                                <p class="text-sm text-gray-600 mt-1">Click to get directions</p>
+                            </div>
+                        `
+                    });
+                    
+                    currentMarker.addListener('click', function() {
+                        infoWindow.open(map, currentMarker);
+                    });
+                    
+                } else {
+                    alert('Location not found: ' + status);
+                }
+            });
+        }
+
+        // Get current location
+        function getCurrentLocation() {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(function(position) {
+                    const pos = {
+                        lat: position.coords.latitude,
+                        lng: position.coords.longitude
+                    };
+                    
+                    map.setCenter(pos);
+                    map.setZoom(15);
+                    
+                    // Remove previous marker
+                    if (currentMarker) {
+                        currentMarker.setMap(null);
+                    }
+                    
+                    // Add current location marker
+                    currentMarker = new google.maps.Marker({
+                        position: pos,
+                        map: map,
+                        title: 'Your Current Location',
+                        icon: {
+                            path: google.maps.SymbolPath.CIRCLE,
+                            scale: 10,
+                            fillColor: '#4285F4',
+                            fillOpacity: 1,
+                            strokeColor: '#ffffff',
+                            strokeWeight: 2
+                        }
+                    });
+                }, function() {
+                    alert('Error: The Geolocation service failed.');
+                });
+            } else {
+                alert('Error: Your browser doesn\'t support geolocation.');
+            }
+        }
+
+        // Go to specific location
+        function goToLocation(lat, lng, name) {
+            const position = { lat: lat, lng: lng };
+            map.setCenter(position);
+            map.setZoom(15);
+            
+            // Remove previous marker
+            if (currentMarker) {
+                currentMarker.setMap(null);
+            }
+            
+            // Add new marker
+            currentMarker = new google.maps.Marker({
+                position: position,
+                map: map,
+                title: name,
+                animation: google.maps.Animation.DROP
+            });
+            
+            // Update current location display
+            document.getElementById('currentLocation').textContent = name.split(',')[0];
+        }
+
+        // Change map type
+        function changeMapType(mapType) {
+            map.setMapTypeId(mapType);
+        }
+
+        // Toggle traffic layer
+        function toggleTraffic() {
+            const checkbox = document.getElementById('showTraffic');
+            if (checkbox.checked) {
+                trafficLayer.setMap(map);
+            } else {
+                trafficLayer.setMap(null);
+            }
+        }
+
+        // Toggle transit layer
+        function toggleTransit() {
+            const checkbox = document.getElementById('showTransit');
+            if (checkbox.checked) {
+                transitLayer.setMap(map);
+            } else {
+                transitLayer.setMap(null);
+            }
+        }
+
+        // Reverse geocode to get location name
+        function reverseGeocode(latlng) {
+            geocoder.geocode({ location: latlng }, function(results, status) {
+                if (status === 'OK' && results[0]) {
+                    const address = results[0].formatted_address;
+                    const shortName = address.split(',')[0];
+                    document.getElementById('currentLocation').textContent = shortName;
+                }
+            });
+        }
+
+        // Add popular place markers
+        function addPopularPlaceMarkers() {
+            const popularPlaces = [
+                { lat: 28.6139, lng: 77.2090, name: 'Red Fort, Delhi', icon: 'landmark' },
+                { lat: 27.1751, lng: 78.0421, name: 'Taj Mahal, Agra', icon: 'mosque' },
+                { lat: 19.0760, lng: 72.8777, name: 'Gateway of India, Mumbai', icon: 'archway' },
+                { lat: 26.9124, lng: 75.7873, name: 'Hawa Mahal, Jaipur', icon: 'city' }
+            ];
+            
+            popularPlaces.forEach(place => {
+                const marker = new google.maps.Marker({
+                    position: { lat: place.lat, lng: place.lng },
+                    map: map,
+                    title: place.name,
+                    icon: {
+                        url: `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(`
+                            <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+                                <circle cx="16" cy="16" r="16" fill="#3B82F6"/>
+                                <text x="16" y="20" text-anchor="middle" fill="white" font-size="12" font-family="FontAwesome">${place.icon}</text>
+                            </svg>
+                        `)}`,
+                        scaledSize: new google.maps.Size(32, 32)
+                    }
+                });
+                
+                const infoWindow = new google.maps.InfoWindow({
+                    content: `
+                        <div class="p-2">
+                            <h3 class="font-semibold text-gray-900">${place.name}</h3>
+                            <p class="text-sm text-gray-600 mt-1">Popular tourist destination</p>
+                        </div>
+                    `
+                });
+                
+                marker.addListener('click', function() {
+                    infoWindow.open(map, marker);
+                });
+            });
+        }
+
+        // Offline functionality
+        function toggleOfflineMode() {
+            document.getElementById('offlineModal').classList.remove('hidden');
+        }
+
+        function closeOfflineModal() {
+            document.getElementById('offlineModal').classList.add('hidden');
+        }
+
+        function downloadCity(city) {
+            alert(`Downloading ${city} for offline use... This feature will be available in the full version.`);
+            closeOfflineModal();
+        }
+
+        function startDownload() {
+            alert('Starting download... Maps will be available offline soon.');
+            closeOfflineModal();
+        }
+
+        function downloadMapArea() {
+            const bounds = map.getBounds();
+            alert('Downloading current map area for offline use...');
+        }
+
+        function fullscreenMap() {
+            const mapElement = document.getElementById('map');
+            if (mapElement.requestFullscreen) {
+                mapElement.requestFullscreen();
+            }
+        }
+
+        // Initialize map when page loads
+        window.onload = function() {
+            // Show loading state initially
+            setTimeout(initMap, 1000); // Simulate loading time
+        };
+    </script>
+    
+    <!-- Load Google Maps API with your API key -->
+    <script async defer src="https://maps.googleapis.com/maps/api/js?key=AIzaSyBsR3L65rO8YdwaTGHt3Q4E2wTpWGFchXg&libraries=places&callback=initMap"></script>
+
+</body>
+</html>

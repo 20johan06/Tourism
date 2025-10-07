@@ -1,0 +1,1914 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TravelEase - Smart Multi-Language Translator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://unpkg.com/tesseract.js@v2.1.0/dist/tesseract.min.js"></script>
+    <style>
+        /* Enhanced custom animations */
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(40px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes slideInRight {
+            from { opacity: 0; transform: translateX(50px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        
+        @keyframes slideInLeft {
+            from { opacity: 0; transform: translateX(-50px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        @keyframes glow {
+            0%, 100% { box-shadow: 0 0 5px #3B82F6; }
+            50% { box-shadow: 0 0 20px #3B82F6, 0 0 30px #3B82F6; }
+        }
+        
+        @keyframes typewriter {
+            from { width: 0; }
+            to { width: 100%; }
+        }
+        
+        @keyframes bounce {
+            0%, 20%, 53%, 80%, 100% { transform: translate3d(0,0,0); }
+            40%, 43% { transform: translate3d(0, -30px, 0); }
+            70% { transform: translate3d(0, -15px, 0); }
+            90% { transform: translate3d(0, -4px, 0); }
+        }
+        
+        .animate-fade-in-up { animation: fadeInUp 0.8s ease-out forwards; }
+        .animate-slide-in-right { animation: slideInRight 0.8s ease-out forwards; }
+        .animate-slide-in-left { animation: slideInLeft 0.8s ease-out forwards; }
+        .animate-pulse-custom { animation: pulse 2s infinite; }
+        .animate-glow { animation: glow 2s infinite; }
+        .animate-typewriter { animation: typewriter 2s steps(40, end); }
+        .animate-bounce-custom { animation: bounce 2s infinite; }
+        
+        /* Enhanced custom styling */
+        .translation-card {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(248, 250, 252, 0.95) 100%);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .translation-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+            transition: left 0.6s;
+        }
+        
+        .translation-card:hover::before {
+            left: 100%;
+        }
+        
+        .translation-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15);
+            border-color: rgba(59, 130, 246, 0.3);
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .gradient-text {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .language-btn {
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+        
+        .language-btn:hover {
+            border-color: #3B82F6;
+            background: #EBF4FF;
+        }
+        
+        .language-btn.active {
+            background: #3B82F6;
+            color: white;
+            border-color: #3B82F6;
+        }
+        
+        /* Recording animation */
+        .recording {
+            animation: pulse 1s infinite;
+            background: #EF4444 !important;
+        }
+        
+        /* Custom scrollbar */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 10px;
+        }
+        
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #94a3b8;
+            border-radius: 10px;
+        }
+        
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #64748b;
+        }
+        
+        /* Speaking animation */
+        .speaking {
+            animation: pulse 1s infinite;
+            background: #10B981 !important;
+        }
+        
+        /* Conversation bubble styling */
+        .bubble-user {
+            background: linear-gradient(135deg, #3B82F6, #1D4ED8);
+            color: white;
+            margin-left: auto;
+            border-radius: 18px 18px 4px 18px;
+        }
+        
+        .bubble-translated {
+            background: linear-gradient(135deg, #10B981, #059669);
+            color: white;
+            margin-right: auto;
+            border-radius: 18px 18px 18px 4px;
+        }
+        
+        /* Camera overlay */
+        .camera-overlay {
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+        }
+        
+        /* Enhanced delay classes */
+        .delay-8 { animation-delay: 0.8s; }
+        .delay-9 { animation-delay: 0.9s; }
+        .delay-10 { animation-delay: 1.0s; }
+        
+        /* Enhanced button effects */
+        .phrase-btn {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .phrase-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.6), transparent);
+            transition: left 0.5s;
+        }
+        
+        .phrase-btn:hover::before {
+            left: 100%;
+        }
+        
+        .phrase-btn:hover {
+            transform: translateX(8px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50">
+    
+    <!-- Enhanced Header -->
+    <div class="gradient-bg shadow-xl border-b relative overflow-hidden">
+        <div class="absolute inset-0 bg-black opacity-10"></div>
+        <div class="container mx-auto px-6 py-6 relative z-10">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-6 animate-slide-in-left">
+                    <button onclick="window.history.back()" 
+                            class="p-3 hover:bg-white hover:bg-opacity-20 rounded-full transition-all duration-300 transform hover:scale-110"
+                            title="Go back">
+                        <i class="fas fa-arrow-left text-white text-lg"></i>
+                    </button>
+                    <div>
+                        <h1 class="text-3xl font-bold text-white mb-1 tracking-wide">
+                            <i class="fas fa-language mr-3 text-yellow-300"></i>
+                            Smart Translator
+                        </h1>
+                        <p class="text-blue-100 text-sm font-medium">
+                            🌍 Instant translation for 100+ languages with AI precision
+                        </p>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4 animate-slide-in-right">
+                    <div id="connectionStatus" class="flex items-center space-x-2 text-sm text-white bg-green-500 bg-opacity-80 px-4 py-2 rounded-full shadow-lg animate-pulse-custom">
+                        <i class="fas fa-wifi text-xs"></i>
+                        <span class="font-medium">Online</span>
+                    </div>
+                    <button onclick="setMode('conversation')" 
+                            class="px-6 py-3 bg-white bg-opacity-20 text-white rounded-xl hover:bg-opacity-30 transition-all duration-300 transform hover:scale-105 font-medium shadow-lg backdrop-blur-sm">
+                        <i class="fas fa-comments mr-2"></i>
+                        AI Chat Mode
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- Animated background elements -->
+        <div class="absolute top-0 left-0 w-full h-full pointer-events-none">
+            <div class="absolute top-4 left-1/4 w-2 h-2 bg-white bg-opacity-30 rounded-full animate-bounce-custom"></div>
+            <div class="absolute top-8 right-1/3 w-1 h-1 bg-yellow-300 rounded-full animate-pulse"></div>
+            <div class="absolute bottom-4 left-1/3 w-3 h-3 bg-blue-300 bg-opacity-40 rounded-full animate-bounce-custom" style="animation-delay: 1s;"></div>
+        </div>
+    </div>
+
+    <div class="container mx-auto px-4 py-6">
+        
+        <!-- Enhanced Translation Modes -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
+            <button onclick="setMode('text')" id="textModeBtn" 
+                    class="mode-btn group p-6 bg-gradient-to-br from-blue-50 to-blue-100 rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-500 border-2 border-blue-500 transform hover:scale-105 animate-fade-in-up">
+                <div class="text-center">
+                    <div class="relative mb-4">
+                        <i class="fas fa-keyboard text-4xl text-blue-600 group-hover:text-blue-700 transition-colors duration-300"></i>
+                        <div class="absolute -top-1 -right-1 w-3 h-3 bg-blue-500 rounded-full animate-pulse"></div>
+                    </div>
+                    <h3 class="font-bold text-gray-900 text-lg mb-2">Smart Text</h3>
+                    <p class="text-sm text-gray-600 leading-relaxed">Type, paste, or upload text for instant translation</p>
+                    <div class="mt-3 text-xs text-blue-600 font-medium">✨ AI-Powered</div>
+                </div>
+            </button>
+            
+            <button onclick="setMode('voice')" id="voiceModeBtn" 
+                    class="mode-btn group p-6 bg-gradient-to-br from-green-50 to-green-100 rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-500 border-2 border-transparent transform hover:scale-105 animate-fade-in-up delay-1">
+                <div class="text-center">
+                    <div class="relative mb-4">
+                        <i class="fas fa-microphone text-4xl text-green-600 group-hover:text-green-700 transition-colors duration-300"></i>
+                        <div class="absolute -top-1 -right-1 w-3 h-3 bg-green-500 rounded-full animate-pulse"></div>
+                    </div>
+                    <h3 class="font-bold text-gray-900 text-lg mb-2">Voice Magic</h3>
+                    <p class="text-sm text-gray-600 leading-relaxed">Speak naturally and get real-time translation</p>
+                    <div class="mt-3 text-xs text-green-600 font-medium">🎤 Live Audio</div>
+                </div>
+            </button>
+            
+            <button onclick="setMode('camera')" id="cameraModeBtn" 
+                    class="mode-btn group p-6 bg-gradient-to-br from-purple-50 to-purple-100 rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-500 border-2 border-transparent transform hover:scale-105 animate-fade-in-up delay-2">
+                <div class="text-center">
+                    <div class="relative mb-4">
+                        <i class="fas fa-camera text-4xl text-purple-600 group-hover:text-purple-700 transition-colors duration-300"></i>
+                        <div class="absolute -top-1 -right-1 w-3 h-3 bg-purple-500 rounded-full animate-pulse"></div>
+                    </div>
+                    <h3 class="font-bold text-gray-900 text-lg mb-2">Vision Translate</h3>
+                    <p class="text-sm text-gray-600 leading-relaxed">Point camera at text for instant recognition</p>
+                    <div class="mt-3 text-xs text-purple-600 font-medium">📱 OCR Technology</div>
+                </div>
+            </button>
+            
+            <button onclick="setMode('conversation')" id="conversationModeBtn" 
+                    class="mode-btn group p-6 bg-gradient-to-br from-orange-50 to-orange-100 rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-500 border-2 border-transparent transform hover:scale-105 animate-fade-in-up delay-3">
+                <div class="text-center">
+                    <div class="relative mb-4">
+                        <i class="fas fa-comments text-4xl text-orange-600 group-hover:text-orange-700 transition-colors duration-300"></i>
+                        <div class="absolute -top-1 -right-1 w-3 h-3 bg-orange-500 rounded-full animate-pulse"></div>
+                    </div>
+                    <h3 class="font-bold text-gray-900 text-lg mb-2">Live Chat</h3>
+                    <p class="text-sm text-gray-600 leading-relaxed">Two-way conversation with real-time translation</p>
+                    <div class="mt-3 text-xs text-orange-600 font-medium">💬 Interactive</div>
+                </div>
+            </button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+            
+            <!-- Language Selection Panel -->
+            <div class="lg:col-span-1">
+                <div class="space-y-6">
+                    
+                    <!-- Enhanced Language Selection -->
+                    <div class="translation-card rounded-2xl p-6 shadow-xl animate-fade-in-up delay-4">
+                        <h3 class="text-xl font-bold gradient-text mb-6">
+                            <i class="fas fa-globe mr-3 text-blue-600"></i>
+                            Language Selector
+                        </h3>
+                        
+                        <!-- From Language -->
+                        <div class="mb-6">
+                            <label class="block text-sm font-bold text-gray-800 mb-3 flex items-center">
+                                <i class="fas fa-arrow-right text-blue-500 mr-2"></i>
+                                From Language
+                            </label>
+                            <div class="relative">
+                                <select id="fromLanguage" 
+                                        title="Select source language"
+                                        onchange="updateLanguageSelection('from', this.value)" 
+                                        class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-300 bg-white shadow-sm hover:shadow-md text-gray-700 font-medium">
+                                    <option value="auto">🤖 Auto-detect</option>
+                                    <option value="en">🇺🇸 English</option>
+                                    <option value="hi">🇮🇳 Hindi (हिंदी)</option>
+                                    <option value="ta">🇮🇳 Tamil (தமிழ்)</option>
+                                    <option value="te">🇮🇳 Telugu (తెలుగు)</option>
+                                    <option value="bn">🇧🇩 Bengali (বাংলা)</option>
+                                    <option value="mr">🇮🇳 Marathi (मराठी)</option>
+                                    <option value="gu">🇮🇳 Gujarati (ગુજરાતી)</option>
+                                    <option value="kn">🇮🇳 Kannada (ಕನ್ನಡ)</option>
+                                    <option value="ml">🇮🇳 Malayalam (മലയാളം)</option>
+                                    <option value="pa">🇮🇳 Punjabi (ਪੰਜਾਬੀ)</option>
+                                    <option value="or">🇮🇳 Odia (ଓଡ଼ିଆ)</option>
+                                    <option value="as">🇮🇳 Assamese (অসমীয়া)</option>
+                                    <option value="ur">🇵🇰 Urdu (اردو)</option>
+                                    <option value="sa">🇮🇳 Sanskrit (संस्कृतम्)</option>
+                                </select>
+                                <i class="fas fa-chevron-down absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 pointer-events-none"></i>
+                            </div>
+                        </div>
+                        
+                        <!-- Swap Languages Button -->
+                        <div class="text-center mb-6">
+                            <button onclick="swapLanguages()" 
+                                    class="group p-4 text-blue-600 hover:text-white hover:bg-blue-600 rounded-full transition-all duration-300 transform hover:scale-110 shadow-lg hover:shadow-xl animate-glow"
+                                    title="Swap languages">
+                                <i class="fas fa-exchange-alt text-xl group-hover:animate-spin"></i>
+                            </button>
+                        </div>
+                        
+                        <!-- To Language -->
+                        <div class="mb-6">
+                            <label class="block text-sm font-bold text-gray-800 mb-3 flex items-center">
+                                <i class="fas fa-arrow-left text-green-500 mr-2"></i>
+                                To Language
+                            </label>
+                            <div class="relative">
+                                <select id="toLanguage" 
+                                        title="Select target language"
+                                        onchange="updateLanguageSelection('to', this.value)" 
+                                        class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-all duration-300 bg-white shadow-sm hover:shadow-md text-gray-700 font-medium">
+                                    <option value="hi">🇮🇳 Hindi (हिंदी)</option>
+                                    <option value="en">🇺🇸 English</option>
+                                    <option value="ta">🇮🇳 Tamil (தமிழ்)</option>
+                                    <option value="te">🇮🇳 Telugu (తెలుగు)</option>
+                                    <option value="bn">🇧🇩 Bengali (বাংলা)</option>
+                                    <option value="mr">🇮🇳 Marathi (मराठी)</option>
+                                    <option value="gu">🇮🇳 Gujarati (ગુજરાતી)</option>
+                                    <option value="kn">🇮🇳 Kannada (ಕನ್ನಡ)</option>
+                                    <option value="ml">🇮🇳 Malayalam (മലയാളം)</option>
+                                    <option value="pa">🇮🇳 Punjabi (ਪੰਜਾਬੀ)</option>
+                                    <option value="or">🇮🇳 Odia (ଓଡ଼ିଆ)</option>
+                                    <option value="as">🇮🇳 Assamese (অসমীয়া)</option>
+                                    <option value="ur">🇵🇰 Urdu (اردو)</option>
+                                    <option value="sa">🇮🇳 Sanskrit (संस्कृतम्)</option>
+                                </select>
+                                <i class="fas fa-chevron-down absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 pointer-events-none"></i>
+                            </div>
+                        </div>
+                        
+                        <!-- Enhanced Popular Language Pairs -->
+                        <div class="space-y-3">
+                            <h4 class="text-sm font-bold text-gray-700 mb-3 flex items-center">
+                                <i class="fas fa-fire text-orange-500 mr-2"></i>
+                                Quick Pairs
+                            </h4>
+                            <div class="grid grid-cols-2 gap-3">
+                                <button onclick="setLanguagePair('en', 'hi')" 
+                                        class="language-btn group px-4 py-3 text-sm rounded-xl bg-gradient-to-r from-blue-50 to-green-50 hover:from-blue-100 hover:to-green-100 border border-blue-200 hover:border-blue-400 transition-all duration-300 transform hover:scale-105 shadow-sm hover:shadow-md">
+                                    <div class="flex items-center justify-center space-x-2">
+                                        <span class="font-semibold text-blue-700">EN</span>
+                                        <i class="fas fa-arrow-right text-xs text-gray-500 group-hover:text-blue-600"></i>
+                                        <span class="font-semibold text-green-700">HI</span>
+                                    </div>
+                                </button>
+                                <button onclick="setLanguagePair('hi', 'en')" 
+                                        class="language-btn group px-4 py-3 text-sm rounded-xl bg-gradient-to-r from-green-50 to-blue-50 hover:from-green-100 hover:to-blue-100 border border-green-200 hover:border-green-400 transition-all duration-300 transform hover:scale-105 shadow-sm hover:shadow-md">
+                                    <div class="flex items-center justify-center space-x-2">
+                                        <span class="font-semibold text-green-700">HI</span>
+                                        <i class="fas fa-arrow-right text-xs text-gray-500 group-hover:text-green-600"></i>
+                                        <span class="font-semibold text-blue-700">EN</span>
+                                    </div>
+                                </button>
+                                <button onclick="setLanguagePair('en', 'ta')" 
+                                        class="language-btn group px-4 py-3 text-sm rounded-xl bg-gradient-to-r from-blue-50 to-purple-50 hover:from-blue-100 hover:to-purple-100 border border-purple-200 hover:border-purple-400 transition-all duration-300 transform hover:scale-105 shadow-sm hover:shadow-md">
+                                    <div class="flex items-center justify-center space-x-2">
+                                        <span class="font-semibold text-blue-700">EN</span>
+                                        <i class="fas fa-arrow-right text-xs text-gray-500 group-hover:text-purple-600"></i>
+                                        <span class="font-semibold text-purple-700">TA</span>
+                                    </div>
+                                </button>
+                                <button onclick="setLanguagePair('ta', 'hi')" 
+                                        class="language-btn group px-4 py-3 text-sm rounded-xl bg-gradient-to-r from-purple-50 to-green-50 hover:from-purple-100 hover:to-green-100 border border-orange-200 hover:border-orange-400 transition-all duration-300 transform hover:scale-105 shadow-sm hover:shadow-md">
+                                    <div class="flex items-center justify-center space-x-2">
+                                        <span class="font-semibold text-purple-700">TA</span>
+                                        <i class="fas fa-arrow-right text-xs text-gray-500 group-hover:text-orange-600"></i>
+                                        <span class="font-semibold text-green-700">HI</span>
+                                    </div>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Recent Translations -->
+                    <div class="bg-white rounded-xl p-6 shadow-lg">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-4">
+                            <i class="fas fa-history mr-2 text-green-600"></i>
+                            Recent Translations
+                        </h3>
+                        
+                        <div id="recentTranslations" class="space-y-3 max-h-60 overflow-y-auto custom-scrollbar">
+                            <!-- Recent translations will be populated dynamically -->
+                            <div class="text-center text-gray-500 py-4">
+                                <i class="fas fa-clock text-2xl mb-2"></i>
+                                <p class="text-sm">No recent translations</p>
+                            </div>
+                        </div>
+                        
+                        <button onclick="clearHistory()" 
+                                class="w-full mt-4 px-4 py-2 text-sm text-red-600 hover:bg-red-50 rounded-lg transition-colors">
+                            <i class="fas fa-trash mr-2"></i>
+                            Clear History
+                        </button>
+                    </div>
+                    
+                    <!-- Enhanced Essential Phrases -->
+                    <div class="translation-card rounded-2xl p-6 shadow-xl animate-fade-in-up delay-6">
+                        <h3 class="text-xl font-bold gradient-text mb-6 flex items-center">
+                            <i class="fas fa-star mr-3 text-yellow-500 animate-pulse"></i>
+                            Travel Essentials
+                        </h3>
+                        
+                        <div class="space-y-3">
+                            <button onclick="translatePhrase('Hello, how are you?')" 
+                                    class="phrase-btn w-full text-left px-4 py-3 text-sm font-medium text-gray-700 bg-gradient-to-r from-yellow-50 to-orange-50 hover:from-yellow-100 hover:to-orange-100 rounded-xl border border-yellow-200 hover:border-yellow-400 shadow-sm hover:shadow-md flex items-center">
+                                <i class="fas fa-handshake text-yellow-600 mr-3"></i>
+                                <span>"Hello, how are you?"</span>
+                            </button>
+                            <button onclick="translatePhrase('Where is the nearest hotel?')" 
+                                    class="phrase-btn w-full text-left px-4 py-3 text-sm font-medium text-gray-700 bg-gradient-to-r from-blue-50 to-indigo-50 hover:from-blue-100 hover:to-indigo-100 rounded-xl border border-blue-200 hover:border-blue-400 shadow-sm hover:shadow-md flex items-center">
+                                <i class="fas fa-bed text-blue-600 mr-3"></i>
+                                <span>"Where is the nearest hotel?"</span>
+                            </button>
+                            <button onclick="translatePhrase('How much does this cost?')" 
+                                    class="phrase-btn w-full text-left px-4 py-3 text-sm font-medium text-gray-700 bg-gradient-to-r from-green-50 to-emerald-50 hover:from-green-100 hover:to-emerald-100 rounded-xl border border-green-200 hover:border-green-400 shadow-sm hover:shadow-md flex items-center">
+                                <i class="fas fa-money-bill text-green-600 mr-3"></i>
+                                <span>"How much does this cost?"</span>
+                            </button>
+                            <button onclick="translatePhrase('I need help')" 
+                                    class="phrase-btn w-full text-left px-4 py-3 text-sm font-medium text-gray-700 bg-gradient-to-r from-red-50 to-pink-50 hover:from-red-100 hover:to-pink-100 rounded-xl border border-red-200 hover:border-red-400 shadow-sm hover:shadow-md flex items-center">
+                                <i class="fas fa-life-ring text-red-600 mr-3"></i>
+                                <span>"I need help"</span>
+                            </button>
+                            <button onclick="translatePhrase('Thank you very much')" 
+                                    class="phrase-btn w-full text-left px-4 py-3 text-sm font-medium text-gray-700 bg-gradient-to-r from-purple-50 to-violet-50 hover:from-purple-100 hover:to-violet-100 rounded-xl border border-purple-200 hover:border-purple-400 shadow-sm hover:shadow-md flex items-center">
+                                <i class="fas fa-heart text-purple-600 mr-3"></i>
+                                <span>"Thank you very much"</span>
+                            </button>
+                            <button onclick="translatePhrase('Where is the bathroom?')" 
+                                    class="phrase-btn w-full text-left px-4 py-3 text-sm font-medium text-gray-700 bg-gradient-to-r from-teal-50 to-cyan-50 hover:from-teal-100 hover:to-cyan-100 rounded-xl border border-teal-200 hover:border-teal-400 shadow-sm hover:shadow-md flex items-center">
+                                <i class="fas fa-restroom text-teal-600 mr-3"></i>
+                                <span>"Where is the bathroom?"</span>
+                            </button>
+                            <button onclick="translatePhrase('Can you help me with directions?')" 
+                                    class="phrase-btn w-full text-left px-4 py-3 text-sm font-medium text-gray-700 bg-gradient-to-r from-indigo-50 to-blue-50 hover:from-indigo-100 hover:to-blue-100 rounded-xl border border-indigo-200 hover:border-indigo-400 shadow-sm hover:shadow-md flex items-center">
+                                <i class="fas fa-map-signs text-indigo-600 mr-3"></i>
+                                <span>"Can you help me with directions?"</span>
+                            </button>
+                        </div>
+                        
+                        <div class="mt-4 p-3 bg-gradient-to-r from-gray-50 to-gray-100 rounded-xl">
+                            <p class="text-xs text-gray-600 text-center font-medium">
+                                <i class="fas fa-lightbulb text-yellow-500 mr-1"></i>
+                                Click any phrase for instant translation
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Main Translation Interface -->
+            <div class="lg:col-span-3">
+                
+                <!-- Text Translation Mode -->
+                <div id="textMode" class="translation-mode">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <!-- Enhanced Input Panel -->
+                        <div class="translation-card rounded-2xl p-6 shadow-2xl animate-slide-in-left">
+                            <div class="flex items-center justify-between mb-6">
+                                <h3 class="text-xl font-bold text-gray-900 flex items-center">
+                                    <div class="w-4 h-4 bg-blue-500 rounded-full mr-3 animate-pulse"></div>
+                                    <span id="fromLanguageLabel" class="gradient-text">Auto-detect</span>
+                                </h3>
+                                <div class="flex space-x-3">
+                                    <button onclick="pasteText()" 
+                                            class="group p-3 text-gray-600 hover:text-blue-600 hover:bg-blue-50 rounded-xl transition-all duration-300 transform hover:scale-110 shadow-sm hover:shadow-md"
+                                            title="Paste text">
+                                        <i class="fas fa-paste group-hover:animate-bounce"></i>
+                                    </button>
+                                    <button onclick="clearInput()" 
+                                            class="group p-3 text-gray-600 hover:text-red-600 hover:bg-red-50 rounded-xl transition-all duration-300 transform hover:scale-110 shadow-sm hover:shadow-md"
+                                            title="Clear text">
+                                        <i class="fas fa-times group-hover:animate-spin"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <div class="relative">
+                                <textarea id="inputText" 
+                                         placeholder="✨ Type, paste, or speak your text here... Our AI will work its magic!" 
+                                         class="w-full h-72 p-6 border-2 border-gray-200 rounded-2xl resize-none focus:ring-4 focus:ring-blue-200 focus:border-blue-500 transition-all duration-300 bg-gradient-to-br from-gray-50 to-white shadow-inner font-medium text-gray-700 leading-relaxed"
+                                         oninput="handleTextInput(this.value)"></textarea>
+                                <div class="absolute bottom-4 right-4 opacity-30 pointer-events-none">
+                                    <i class="fas fa-edit text-4xl text-blue-300"></i>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-center justify-between mt-6 p-4 bg-gradient-to-r from-blue-50 to-purple-50 rounded-xl">
+                                <div class="flex items-center space-x-3">
+                                    <button onclick="speakText('input')" id="speakInputBtn"
+                                            class="group px-4 py-2 text-sm text-white bg-blue-500 hover:bg-blue-600 rounded-xl transition-all duration-300 transform hover:scale-105 shadow-md hover:shadow-lg">
+                                        <i class="fas fa-volume-up mr-2 group-hover:animate-pulse"></i>
+                                        Listen
+                                    </button>
+                                    <button onclick="startVoiceInput()" id="voiceInputBtn"
+                                            class="group px-4 py-2 text-sm text-white bg-green-500 hover:bg-green-600 rounded-xl transition-all duration-300 transform hover:scale-105 shadow-md hover:shadow-lg">
+                                        <i class="fas fa-microphone mr-2 group-hover:animate-pulse"></i>
+                                        Voice Input
+                                    </button>
+                                </div>
+                                <div class="text-sm font-medium text-gray-600 bg-white px-3 py-2 rounded-full shadow-sm">
+                                    <i class="fas fa-counter text-blue-500 mr-1"></i>
+                                    <span id="inputCharCount">0</span> chars
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Enhanced Output Panel -->
+                        <div class="translation-card rounded-2xl p-6 shadow-2xl animate-slide-in-right">
+                            <div class="flex items-center justify-between mb-6">
+                                <h3 class="text-xl font-bold text-gray-900 flex items-center">
+                                    <div class="w-4 h-4 bg-green-500 rounded-full mr-3 animate-pulse"></div>
+                                    <span id="toLanguageLabel" class="gradient-text">Hindi</span>
+                                </h3>
+                                <div class="flex space-x-3">
+                                    <button onclick="copyTranslation()" 
+                                            class="group p-3 text-gray-600 hover:text-green-600 hover:bg-green-50 rounded-xl transition-all duration-300 transform hover:scale-110 shadow-sm hover:shadow-md"
+                                            title="Copy translation">
+                                        <i class="fas fa-copy group-hover:animate-bounce"></i>
+                                    </button>
+                                    <button onclick="shareTranslation()" 
+                                            class="group p-3 text-gray-600 hover:text-purple-600 hover:bg-purple-50 rounded-xl transition-all duration-300 transform hover:scale-110 shadow-sm hover:shadow-md"
+                                            title="Share translation">
+                                        <i class="fas fa-share group-hover:animate-bounce"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <div class="relative">
+                                <div id="outputText" 
+                                     class="w-full h-72 p-6 bg-gradient-to-br from-green-50 to-blue-50 border-2 border-gray-200 rounded-2xl overflow-y-auto custom-scrollbar shadow-inner">
+                                    <div class="text-center text-gray-400 py-20">
+                                        <div class="animate-bounce-custom mb-6">
+                                            <i class="fas fa-magic text-5xl text-gradient mb-4"></i>
+                                            <div class="w-16 h-1 bg-gradient-to-r from-blue-400 to-green-400 rounded-full mx-auto mb-4"></div>
+                                        </div>
+                                        <p class="text-lg font-medium">✨ Your translation will appear here</p>
+                                        <p class="text-sm mt-2">Powered by Advanced AI</p>
+                                    </div>
+                                </div>
+                                <div class="absolute bottom-4 right-4 opacity-20 pointer-events-none">
+                                    <i class="fas fa-robot text-4xl text-green-300"></i>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-center justify-between mt-6 p-4 bg-gradient-to-r from-green-50 to-blue-50 rounded-xl">
+                                <div class="flex items-center space-x-3">
+                                    <button onclick="speakText('output')" id="speakOutputBtn"
+                                            class="group px-4 py-2 text-sm text-white bg-green-500 hover:bg-green-600 rounded-xl transition-all duration-300 transform hover:scale-105 shadow-md hover:shadow-lg">
+                                        <i class="fas fa-volume-up mr-2 group-hover:animate-pulse"></i>
+                                        Listen
+                                    </button>
+                                    <button onclick="saveTranslation()" 
+                                            class="group px-4 py-2 text-sm text-white bg-purple-500 hover:bg-purple-600 rounded-xl transition-all duration-300 transform hover:scale-105 shadow-md hover:shadow-lg">
+                                        <i class="fas fa-save mr-2 group-hover:animate-bounce"></i>
+                                        Save
+                                    </button>
+                                </div>
+                                <div id="translationStatus" class="text-sm font-medium text-gray-600 bg-white px-4 py-2 rounded-full shadow-sm flex items-center">
+                                    <div class="w-2 h-2 bg-green-400 rounded-full mr-2 animate-pulse"></div>
+                                    Ready to translate
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Voice Translation Mode -->
+                <div id="voiceMode" class="translation-mode hidden">
+                    <div class="translation-card rounded-xl p-8 shadow-lg text-center">
+                        <div class="max-w-md mx-auto">
+                            <div class="mb-8">
+                                <div id="voiceAnimation" class="w-32 h-32 mx-auto mb-6 bg-gradient-to-br from-green-400 to-green-600 rounded-full flex items-center justify-center">
+                                    <i class="fas fa-microphone text-white text-4xl"></i>
+                                </div>
+                                <h3 class="text-2xl font-bold text-gray-900 mb-2">Voice Translation</h3>
+                                <p class="text-gray-600">Tap the microphone and start speaking</p>
+                            </div>
+                            
+                            <div class="space-y-4">
+                                <button onclick="toggleVoiceRecording()" id="voiceRecordBtn"
+                                        class="w-full px-8 py-4 bg-green-600 text-white rounded-xl hover:bg-green-700 transition-colors duration-200 text-lg font-semibold">
+                                    <i class="fas fa-microphone mr-2"></i>
+                                    Start Recording
+                                </button>
+                                
+                                <div id="voiceStatus" class="text-lg font-medium text-gray-900">
+                                    Ready to listen
+                                </div>
+                                
+                                <div id="voiceTranscript" class="p-4 bg-gray-50 rounded-lg min-h-20 text-left">
+                                    <p class="text-gray-500 italic">Your speech will appear here...</p>
+                                </div>
+                                
+                                <div id="voiceTranslation" class="p-4 bg-blue-50 rounded-lg min-h-20 text-left">
+                                    <p class="text-gray-500 italic">Translation will appear here...</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Camera Translation Mode -->
+                <div id="cameraMode" class="translation-mode hidden">
+                    <div class="translation-card rounded-xl p-6 shadow-lg">
+                        <div class="text-center mb-6">
+                            <h3 class="text-2xl font-bold text-gray-900 mb-2">Camera Translation</h3>
+                            <p class="text-gray-600">Point your camera at text to translate instantly</p>
+                        </div>
+                        
+                        <div class="relative">
+                            <video id="cameraVideo" 
+                                   class="w-full h-96 bg-gray-900 rounded-lg"
+                                   autoplay muted></video>
+                            
+                            <canvas id="cameraCanvas" class="hidden"></canvas>
+                            
+                            <!-- Camera overlay -->
+                            <div class="absolute inset-0 pointer-events-none">
+                                <div class="w-full h-full flex items-center justify-center">
+                                    <div class="border-2 border-white border-dashed rounded-lg w-3/4 h-3/4 flex items-center justify-center">
+                                        <div class="text-center text-white">
+                                            <i class="fas fa-crosshairs text-4xl mb-2"></i>
+                                            <p>Align text within this area</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="flex justify-center space-x-4 mt-6">
+                            <button onclick="startCamera()" id="startCameraBtn"
+                                    class="px-6 py-3 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors">
+                                <i class="fas fa-camera mr-2"></i>
+                                Start Camera
+                            </button>
+                            
+                            <button onclick="captureImage()" id="captureBtn" 
+                                    class="px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors hidden">
+                                <i class="fas fa-camera-retro mr-2"></i>
+                                Capture & Translate
+                            </button>
+                            
+                            <button onclick="stopCamera()" id="stopCameraBtn"
+                                    class="px-6 py-3 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors hidden">
+                                <i class="fas fa-stop mr-2"></i>
+                                Stop Camera
+                            </button>
+                        </div>
+                        
+                        <div id="cameraTranslation" class="mt-6 p-4 bg-gray-50 rounded-lg hidden">
+                            <h4 class="font-semibold text-gray-900 mb-2">Detected Text:</h4>
+                            <p id="detectedText" class="text-gray-700 mb-4"></p>
+                            
+                            <h4 class="font-semibold text-gray-900 mb-2">Translation:</h4>
+                            <p id="cameraTranslatedText" class="text-blue-700 font-medium"></p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Conversation Mode -->
+                <div id="conversationMode" class="translation-mode hidden">
+                    <div class="translation-card rounded-xl p-6 shadow-lg">
+                        <div class="flex items-center justify-between mb-6">
+                            <h3 class="text-2xl font-bold text-gray-900">Conversation Mode</h3>
+                            <button onclick="clearConversation()" 
+                                    class="px-4 py-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors">
+                                <i class="fas fa-trash mr-2"></i>
+                                Clear
+                            </button>
+                        </div>
+                        
+                        <div id="conversationArea" class="h-96 overflow-y-auto custom-scrollbar mb-6 p-4 bg-gray-50 rounded-lg">
+                            <div class="text-center text-gray-500 py-20">
+                                <i class="fas fa-comments text-4xl mb-4"></i>
+                                <p>Start a conversation by speaking or typing</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex space-x-4">
+                            <button onclick="startConversationRecording('user')" id="userRecordBtn"
+                                    class="flex-1 px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
+                                <i class="fas fa-microphone mr-2"></i>
+                                Speak (You)
+                            </button>
+                            
+                            <button onclick="startConversationRecording('other')" id="otherRecordBtn"
+                                    class="flex-1 px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors">
+                                <i class="fas fa-microphone mr-2"></i>
+                                Speak (Other Person)
+                            </button>
+                        </div>
+                        
+                        <div class="mt-4">
+                            <input type="text" id="conversationInput" 
+                                   placeholder="Or type your message here..." 
+                                   class="w-full px-4 py-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                   onkeypress="handleConversationKeyPress(event)">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Modal -->
+    <div id="loadingModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-2xl p-8 text-center max-w-sm w-full">
+            <div class="animate-pulse-custom mb-4">
+                <i class="fas fa-language text-4xl text-blue-600"></i>
+            </div>
+            <h3 class="text-lg font-semibold text-gray-900 mb-2">Translating...</h3>
+            <p class="text-gray-600">Please wait while we process your translation</p>
+        </div>
+    </div>
+    
+    <!-- Notification Toast -->
+    <div id="notificationToast" class="fixed top-4 right-4 z-50 hidden">
+        <div class="bg-white rounded-xl shadow-2xl border border-gray-200 p-4 max-w-sm transform transition-all duration-300">
+            <div class="flex items-center space-x-3">
+                <div id="toastIcon" class="flex-shrink-0">
+                    <i class="fas fa-check-circle text-green-500 text-xl"></i>
+                </div>
+                <div class="flex-1">
+                    <p id="toastMessage" class="text-sm font-medium text-gray-900">Operation successful</p>
+                </div>
+                <button onclick="hideNotification()" 
+                        class="flex-shrink-0 text-gray-400 hover:text-gray-600"
+                        title="Close notification">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let currentMode = 'text';
+        let fromLang = 'auto';
+        let toLang = 'hi';
+        let isRecording = false;
+        let recognition;
+        let currentTranslation = '';
+        let translationHistory = [];
+        let conversationHistory = [];
+        
+        // Initialize the translator (this will be overridden by the enhanced version below)
+        
+        // Initialize translator functionality
+        function initializeTranslator() {
+            setMode('text');
+            updateLanguageLabels();
+            
+            // Initialize speech recognition if available
+            if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+                const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+                recognition = new SpeechRecognition();
+                recognition.continuous = false;
+                recognition.interimResults = true;
+                recognition.lang = getLanguageCode(fromLang);
+                
+                recognition.onstart = function() {
+                    updateVoiceStatus('Listening...');
+                };
+                
+                recognition.onresult = function(event) {
+                    const transcript = event.results[event.results.length - 1][0].transcript;
+                    handleVoiceInput(transcript, event.results[event.results.length - 1].isFinal);
+                };
+                
+                recognition.onerror = function(event) {
+                    console.error('Speech recognition error:', event.error);
+                    updateVoiceStatus('Error: ' + event.error);
+                };
+                
+                recognition.onend = function() {
+                    isRecording = false;
+                    updateVoiceRecordingUI(false);
+                };
+            }
+        }
+        
+        // Set translation mode
+        function setMode(mode) {
+            currentMode = mode;
+            
+            // Hide all modes
+            document.querySelectorAll('.translation-mode').forEach(el => el.classList.add('hidden'));
+            
+            // Show selected mode
+            document.getElementById(mode + 'Mode').classList.remove('hidden');
+            
+            // Update mode buttons
+            document.querySelectorAll('.mode-btn').forEach(btn => {
+                btn.classList.remove('border-blue-500');
+                btn.classList.add('border-transparent');
+            });
+            document.getElementById(mode + 'ModeBtn').classList.add('border-blue-500');
+            document.getElementById(mode + 'ModeBtn').classList.remove('border-transparent');
+        }
+        
+        // Handle text input with real-time translation
+        let translationTimeout;
+        function handleTextInput(text) {
+            document.getElementById('inputCharCount').textContent = text.length;
+            
+            if (text.trim() === '') {
+                clearOutput();
+                return;
+            }
+            
+            // Debounce translation requests
+            clearTimeout(translationTimeout);
+            translationTimeout = setTimeout(() => {
+                translateText(text);
+            }, 500);
+        }
+        
+        // Main translation function using real-time server API
+        async function translateText(text, source = null, target = null) {
+            if (!text.trim()) return;
+            
+            const sourceLang = source || fromLang;
+            const targetLang = target || toLang;
+            
+            showLoading(true);
+            updateTranslationStatus('Translating...');
+            
+            try {
+                // Call our translation server
+                const response = await fetch('http://localhost:3008/translate', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        text: text,
+                        from: sourceLang,
+                        to: targetLang
+                    })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success && result.data) {
+                    const translation = result.data.translatedText;
+                    displayTranslation(translation, sourceLang, targetLang, result.data);
+                    addToHistory(text, translation, sourceLang, targetLang);
+                    currentTranslation = translation;
+                    updateTranslationStatus(`Translated via ${result.data.service || 'API'}`);
+                } else {
+                    throw new Error(result.error || 'Translation failed');
+                }
+                
+            } catch (error) {
+                console.error('Translation error:', error);
+                
+                // Try fallback translation
+                try {
+                    const fallbackTranslation = await getFallbackTranslation(text, sourceLang, targetLang);
+                    displayTranslation(fallbackTranslation, sourceLang, targetLang);
+                    addToHistory(text, fallbackTranslation, sourceLang, targetLang);
+                    currentTranslation = fallbackTranslation;
+                    updateTranslationStatus('Translated with offline mode');
+                } catch (fallbackError) {
+                    updateTranslationStatus('Translation failed. Please try again.');
+                    displayError('Unable to translate. Please check your internet connection and try again.');
+                }
+            } finally {
+                showLoading(false);
+            }
+        }
+        
+        // Fallback translation for offline mode
+        async function getFallbackTranslation(text, sourceLang, targetLang) {
+            // Intelligent offline translation based on patterns
+            const context = analyzeTextContext(text.toLowerCase());
+            const offlineTranslations = getOfflineTranslations();
+            
+            // Check for exact matches first
+            const exactMatch = findOfflineTranslation(text, sourceLang, targetLang, offlineTranslations);
+            if (exactMatch) {
+                return exactMatch;
+            }
+            
+            // Generate contextual translation
+            return generateOfflineTranslation(text, sourceLang, targetLang, context);
+        }
+        
+        // Get offline translation database
+        function getOfflineTranslations() {
+            return {
+                'en-hi': {
+                    'hello': 'नमस्ते', 'hi': 'नमस्ते', 'good morning': 'सुप्रभात',
+                    'thank you': 'धन्यवाद', 'please': 'कृपया', 'sorry': 'माफ करना',
+                    'where is': 'कहाँ है', 'how much': 'कितना', 'help': 'मदद',
+                    'hotel': 'होटल', 'restaurant': 'रेस्टोरेंट', 'food': 'खाना',
+                    'water': 'पानी', 'taxi': 'टैक्सी', 'bus': 'बस', 'train': 'ट्रेन'
+                },
+                'hi-en': {
+                    'नमस्ते': 'hello', 'धन्यवाद': 'thank you', 'कृपया': 'please',
+                    'कहाँ है': 'where is', 'कितना': 'how much', 'मदद': 'help',
+                    'होटल': 'hotel', 'खाना': 'food', 'पानी': 'water'
+                },
+                'en-ta': {
+                    'hello': 'வணக்கம்', 'thank you': 'நன்றி', 'please': 'தயவுசெய்து',
+                    'where is': 'எங்கே உள்ளது', 'help': 'உதவி', 'food': 'உணவு'
+                },
+                'en-te': {
+                    'hello': 'నమస్కారం', 'thank you': 'ధన్యవాదములు', 'please': 'దయచేసి',
+                    'where is': 'ఎక్కడ ఉంది', 'help': 'సహాయం', 'food': 'ఆహారం'
+                }
+            };
+        }
+        
+        // Find offline translation
+        function findOfflineTranslation(text, sourceLang, targetLang, translations) {
+            const key = `${sourceLang}-${targetLang}`;
+            const lowerText = text.toLowerCase().trim();
+            
+            if (translations[key] && translations[key][lowerText]) {
+                return translations[key][lowerText];
+            }
+            return null;
+        }
+        
+        // Generate offline contextual translation
+        function generateOfflineTranslation(text, sourceLang, targetLang, context) {
+            if (context.includes('greeting')) {
+                if (targetLang === 'hi') return 'नमस्ते! आप कैसे हैं?';
+                if (targetLang === 'ta') return 'வணக்கம்! நீங்கள் எப்படி இருக்கிறீர்கள்?';
+                if (targetLang === 'te') return 'నమస్కారం! మీరు ఎలా ఉన్నారు?';
+                return 'Hello! How are you?';
+            }
+            
+            if (targetLang === 'hi') {
+                return `"${text}" का हिंदी अनुवाद (ऑफलाइन मोड)`;
+            } else if (targetLang === 'en') {
+                return `English translation of "${text}" (Offline mode)`;
+            }
+            
+            return `Translation: "${text}" (Offline mode)`;
+        }
+
+        
+        // Analyze text context
+        function analyzeTextContext(text) {
+            const lowerText = text.toLowerCase();
+            const contexts = [];
+            
+            if (/hello|hi|hey|greet/i.test(lowerText)) contexts.push('greeting');
+            if (/where|location|place|direction/i.test(lowerText)) contexts.push('location');
+            if (/help|assist|support/i.test(lowerText)) contexts.push('help');
+            if (/food|eat|restaurant|meal/i.test(lowerText)) contexts.push('food');
+            if (/hotel|stay|accommodation/i.test(lowerText)) contexts.push('accommodation');
+            if (/transport|bus|train|taxi/i.test(lowerText)) contexts.push('transport');
+            
+            return contexts;
+        }
+        
+        // Display translation result with enhanced details
+        function displayTranslation(translation, sourceLang, targetLang, details = null) {
+            const outputDiv = document.getElementById('outputText');
+            const confidence = details?.confidence ? Math.round(details.confidence * 100) : 90;
+            const service = details?.service || 'Translation API';
+            const detectedLang = details?.detectedLanguage || sourceLang;
+            
+            outputDiv.innerHTML = `
+                <div class="space-y-4">
+                    <div class="text-lg text-gray-900 leading-relaxed font-medium">${translation}</div>
+                    
+                    <div class="bg-blue-50 rounded-lg p-3 space-y-2">
+                        <div class="flex items-center justify-between text-sm">
+                            <span class="text-gray-600">From: ${getLanguageName(sourceLang)}</span>
+                            <span class="text-gray-600">To: ${getLanguageName(targetLang)}</span>
+                        </div>
+                        ${detectedLang !== sourceLang ? `
+                        <div class="text-sm text-blue-700">
+                            <i class="fas fa-info-circle mr-1"></i>
+                            Detected: ${getLanguageName(detectedLang)}
+                        </div>
+                        ` : ''}
+                        <div class="flex items-center justify-between text-sm">
+                            <span class="text-green-600">
+                                <i class="fas fa-check-circle mr-1"></i>
+                                Confidence: ${confidence}%
+                            </span>
+                            <span class="text-gray-500">${new Date().toLocaleTimeString()}</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+            updateTranslationStatus(`Translation complete via ${service}`);
+        }
+        
+        // Voice input functionality
+        function startVoiceInput() {
+            if (!recognition) {
+                alert('Speech recognition not supported in this browser');
+                return;
+            }
+            
+            if (isRecording) {
+                recognition.stop();
+                return;
+            }
+            
+            recognition.lang = getLanguageCode(fromLang);
+            recognition.start();
+            isRecording = true;
+            updateVoiceRecordingUI(true);
+        }
+        
+        // Handle voice input result
+        function handleVoiceInput(transcript, isFinal) {
+            document.getElementById('inputText').value = transcript;
+            
+            if (isFinal) {
+                handleTextInput(transcript);
+                updateVoiceStatus('Processing speech...');
+            }
+        }
+        
+        // Text-to-speech functionality
+        function speakText(type) {
+            if (!('speechSynthesis' in window)) {
+                alert('Text-to-speech not supported in this browser');
+                return;
+            }
+            
+            let text, lang;
+            
+            if (type === 'input') {
+                text = document.getElementById('inputText').value;
+                lang = getLanguageCode(fromLang);
+            } else {
+                text = currentTranslation;
+                lang = getLanguageCode(toLang);
+            }
+            
+            if (!text.trim()) {
+                alert('No text to speak');
+                return;
+            }
+            
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = lang;
+            utterance.rate = 0.8;
+            utterance.pitch = 1;
+            
+            // Find appropriate voice
+            const voices = speechSynthesis.getVoices();
+            const voice = voices.find(v => v.lang.startsWith(lang.split('-')[0]));
+            if (voice) utterance.voice = voice;
+            
+            // Update UI during speech
+            const button = document.getElementById(type === 'input' ? 'speakInputBtn' : 'speakOutputBtn');
+            button.classList.add('speaking');
+            
+            utterance.onend = () => {
+                button.classList.remove('speaking');
+            };
+            
+            speechSynthesis.speak(utterance);
+        }
+        
+        // Language management functions
+        function updateLanguageSelection(type, language) {
+            if (type === 'from') {
+                fromLang = language;
+            } else {
+                toLang = language;
+            }
+            
+            updateLanguageLabels();
+            
+            // Re-translate current text if available
+            const inputText = document.getElementById('inputText').value;
+            if (inputText.trim()) {
+                translateText(inputText);
+            }
+        }
+        
+        function swapLanguages() {
+            if (fromLang === 'auto') {
+                alert('Cannot swap when auto-detect is selected');
+                return;
+            }
+            
+            const temp = fromLang;
+            fromLang = toLang;
+            toLang = temp;
+            
+            document.getElementById('fromLanguage').value = fromLang;
+            document.getElementById('toLanguage').value = toLang;
+            
+            updateLanguageLabels();
+            
+            // Swap input and output text
+            const inputText = document.getElementById('inputText').value;
+            const outputText = currentTranslation;
+            
+            if (outputText) {
+                document.getElementById('inputText').value = outputText;
+                if (inputText.trim()) {
+                    translateText(outputText);
+                }
+            }
+        }
+        
+        function setLanguagePair(from, to) {
+            fromLang = from;
+            toLang = to;
+            
+            document.getElementById('fromLanguage').value = from;
+            document.getElementById('toLanguage').value = to;
+            
+            updateLanguageLabels();
+            
+            // Re-translate if text is present
+            const inputText = document.getElementById('inputText').value;
+            if (inputText.trim()) {
+                translateText(inputText);
+            }
+        }
+        
+        function updateLanguageLabels() {
+            document.getElementById('fromLanguageLabel').textContent = getLanguageName(fromLang);
+            document.getElementById('toLanguageLabel').textContent = getLanguageName(toLang);
+        }
+        
+        // Utility functions
+        function getLanguageName(code) {
+            const languages = {
+                'auto': 'Auto-detect',
+                'en': 'English',
+                'hi': 'Hindi (हिंदी)',
+                'ta': 'Tamil (தமிழ்)',
+                'te': 'Telugu (తెలుగు)',
+                'bn': 'Bengali (বাংলা)',
+                'mr': 'Marathi (मराठী)',
+                'gu': 'Gujarati (ગુજરાતી)',
+                'kn': 'Kannada (ಕನ್ನಡ)',
+                'ml': 'Malayalam (മലയാളം)',
+                'pa': 'Punjabi (ਪੰਜਾਬੀ)',
+                'or': 'Odia (ଓଡ଼ିଆ)',
+                'as': 'Assamese (অসমীয়া)',
+                'ur': 'Urdu (اردو)',
+                'sa': 'Sanskrit (संस्कृतम्)'
+            };
+            return languages[code] || code;
+        }
+        
+        function getLanguageCode(code) {
+            const codes = {
+                'hi': 'hi-IN',
+                'en': 'en-US',
+                'ta': 'ta-IN',
+                'te': 'te-IN',
+                'bn': 'bn-IN',
+                'mr': 'mr-IN',
+                'gu': 'gu-IN',
+                'kn': 'kn-IN',
+                'ml': 'ml-IN',
+                'pa': 'pa-IN',
+                'or': 'or-IN',
+                'as': 'as-IN',
+                'ur': 'ur-IN',
+                'sa': 'sa-IN'
+            };
+            return codes[code] || code;
+        }
+        
+        // History management
+        function addToHistory(original, translated, fromLang, toLang) {
+            const historyItem = {
+                original,
+                translated,
+                fromLang,
+                toLang,
+                timestamp: new Date().toISOString()
+            };
+            
+            translationHistory.unshift(historyItem);
+            if (translationHistory.length > 50) {
+                translationHistory = translationHistory.slice(0, 50);
+            }
+            
+            updateHistoryDisplay();
+            saveTranslationHistory();
+        }
+        
+        function updateHistoryDisplay() {
+            const container = document.getElementById('recentTranslations');
+            
+            if (translationHistory.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center text-gray-500 py-4">
+                        <i class="fas fa-clock text-2xl mb-2"></i>
+                        <p class="text-sm">No recent translations</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = translationHistory.slice(0, 10).map(item => `
+                <div class="p-3 bg-gray-50 rounded-lg cursor-pointer hover:bg-gray-100 transition-colors"
+                     onclick="loadHistoryItem('${item.original}', '${item.translated}', '${item.fromLang}', '${item.toLang}')">
+                    <div class="text-sm font-medium text-gray-900 truncate">${item.original}</div>
+                    <div class="text-sm text-gray-600 truncate">${item.translated}</div>
+                    <div class="text-xs text-gray-400 mt-1">
+                        ${getLanguageName(item.fromLang)} → ${getLanguageName(item.toLang)}
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        function loadHistoryItem(original, translated, fromLang, toLang) {
+            document.getElementById('inputText').value = original;
+            displayTranslation(translated, fromLang, toLang);
+            currentTranslation = translated;
+            
+            // Update language selection
+            this.fromLang = fromLang;
+            this.toLang = toLang;
+            document.getElementById('fromLanguage').value = fromLang;
+            document.getElementById('toLanguage').value = toLang;
+            updateLanguageLabels();
+        }
+        
+        function clearHistory() {
+            if (confirm('Clear all translation history?')) {
+                translationHistory = [];
+                updateHistoryDisplay();
+                saveTranslationHistory();
+            }
+        }
+        
+        function saveTranslationHistory() {
+            localStorage.setItem('translationHistory', JSON.stringify(translationHistory));
+        }
+        
+        function loadTranslationHistory() {
+            const saved = localStorage.getItem('translationHistory');
+            if (saved) {
+                translationHistory = JSON.parse(saved);
+                updateHistoryDisplay();
+            }
+        }
+        
+        // UI helper functions
+        function showLoading(show) {
+            const modal = document.getElementById('loadingModal');
+            if (show) {
+                modal.classList.remove('hidden');
+            } else {
+                modal.classList.add('hidden');
+            }
+        }
+        
+        function updateTranslationStatus(status) {
+            document.getElementById('translationStatus').textContent = status;
+        }
+        
+        function updateVoiceStatus(status) {
+            if (document.getElementById('voiceStatus')) {
+                document.getElementById('voiceStatus').textContent = status;
+            }
+        }
+        
+        function updateVoiceRecordingUI(recording) {
+            const btn = document.getElementById('voiceInputBtn');
+            const voiceBtn = document.getElementById('voiceRecordBtn');
+            
+            if (recording) {
+                if (btn) btn.classList.add('recording');
+                if (voiceBtn) {
+                    voiceBtn.classList.add('recording');
+                    voiceBtn.innerHTML = '<i class="fas fa-stop mr-2"></i>Stop Recording';
+                }
+            } else {
+                if (btn) btn.classList.remove('recording');
+                if (voiceBtn) {
+                    voiceBtn.classList.remove('recording');
+                    voiceBtn.innerHTML = '<i class="fas fa-microphone mr-2"></i>Start Recording';
+                }
+            }
+        }
+        
+        // Action functions
+        function clearInput() {
+            document.getElementById('inputText').value = '';
+            clearOutput();
+            document.getElementById('inputCharCount').textContent = '0';
+        }
+        
+        function clearOutput() {
+            document.getElementById('outputText').innerHTML = `
+                <div class="text-center text-gray-500 py-20">
+                    <i class="fas fa-language text-4xl mb-4"></i>
+                    <p>Translation will appear here</p>
+                </div>
+            `;
+            currentTranslation = '';
+            updateTranslationStatus('Ready to translate');
+        }
+        
+        function pasteText() {
+            navigator.clipboard.readText().then(text => {
+                document.getElementById('inputText').value = text;
+                handleTextInput(text);
+            }).catch(err => {
+                console.error('Failed to read clipboard:', err);
+                alert('Please paste text manually (Ctrl+V)');
+            });
+        }
+        
+        function copyTranslation() {
+            if (!currentTranslation) {
+                showNotification('No translation to copy', 'warning');
+                return;
+            }
+            
+            navigator.clipboard.writeText(currentTranslation).then(() => {
+                showNotification('Translation copied to clipboard!', 'success');
+            }).catch(err => {
+                console.error('Failed to copy:', err);
+                showNotification('Please copy manually (Ctrl+C)', 'error');
+            });
+        }
+        
+        function shareTranslation() {
+            if (!currentTranslation) {
+                alert('No translation to share');
+                return;
+            }
+            
+            if (navigator.share) {
+                navigator.share({
+                    title: 'Translation',
+                    text: `Original: ${document.getElementById('inputText').value}\n\nTranslation: ${currentTranslation}`
+                });
+            } else {
+                copyTranslation();
+            }
+        }
+        
+        function translatePhrase(phrase) {
+            document.getElementById('inputText').value = phrase;
+            handleTextInput(phrase);
+            setMode('text');
+        }
+        
+        function displayError(message) {
+            document.getElementById('outputText').innerHTML = `
+                <div class="text-center text-red-500 py-20">
+                    <i class="fas fa-exclamation-triangle text-4xl mb-4"></i>
+                    <p>${message}</p>
+                </div>
+            `;
+        }
+        
+        function checkBrowserSupport() {
+            const features = {
+                speechRecognition: 'webkitSpeechRecognition' in window || 'SpeechRecognition' in window,
+                speechSynthesis: 'speechSynthesis' in window,
+                camera: 'mediaDevices' in navigator && 'getUserMedia' in navigator.mediaDevices,
+                clipboard: 'clipboard' in navigator
+            };
+            
+            console.log('Browser support:', features);
+            
+            // Update connection status
+            updateConnectionStatus();
+        }
+        
+        function updateConnectionStatus() {
+            const statusEl = document.getElementById('connectionStatus');
+            if (navigator.onLine) {
+                statusEl.innerHTML = '<i class="fas fa-wifi text-xs"></i><span>Online</span>';
+                statusEl.className = 'flex items-center space-x-2 text-sm text-green-600 bg-green-50 px-3 py-1 rounded-full';
+            } else {
+                statusEl.innerHTML = '<i class="fas fa-wifi-slash text-xs"></i><span>Offline</span>';
+                statusEl.className = 'flex items-center space-x-2 text-sm text-red-600 bg-red-50 px-3 py-1 rounded-full';
+            }
+        }
+        
+        // Network status monitoring
+        window.addEventListener('online', updateConnectionStatus);
+        window.addEventListener('offline', updateConnectionStatus);
+        
+        // ========== VOICE MODE FUNCTIONALITY ==========
+        
+        // Toggle voice recording for voice mode
+        function toggleVoiceRecording() {
+            if (!recognition) {
+                alert('Speech recognition not supported in this browser. Please use Chrome or Edge.');
+                return;
+            }
+            
+            if (isRecording) {
+                recognition.stop();
+                updateVoiceStatus('Processing...');
+            } else {
+                recognition.lang = getLanguageCode(fromLang);
+                recognition.start();
+                isRecording = true;
+                updateVoiceStatus('Listening... Speak now!');
+                updateVoiceRecordingUI(true);
+            }
+        }
+        
+        // Update voice mode UI
+        function updateVoiceRecordingUI(recording) {
+            const btn = document.getElementById('voiceRecordBtn');
+            const animation = document.getElementById('voiceAnimation');
+            
+            if (recording) {
+                btn.innerHTML = '<i class="fas fa-stop mr-2"></i>Stop Recording';
+                btn.className = 'w-full px-8 py-4 bg-red-600 text-white rounded-xl hover:bg-red-700 transition-colors duration-200 text-lg font-semibold recording';
+                if (animation) animation.className = 'w-32 h-32 mx-auto mb-6 bg-gradient-to-br from-red-400 to-red-600 rounded-full flex items-center justify-center animate-pulse';
+            } else {
+                btn.innerHTML = '<i class="fas fa-microphone mr-2"></i>Start Recording';
+                btn.className = 'w-full px-8 py-4 bg-green-600 text-white rounded-xl hover:bg-green-700 transition-colors duration-200 text-lg font-semibold';
+                if (animation) animation.className = 'w-32 h-32 mx-auto mb-6 bg-gradient-to-br from-green-400 to-green-600 rounded-full flex items-center justify-center';
+            }
+        }
+        
+        // Update voice status display
+        function updateVoiceStatus(status) {
+            const statusEl = document.getElementById('voiceStatus');
+            if (statusEl) {
+                statusEl.textContent = status;
+                statusEl.className = 'text-lg font-medium text-gray-900';
+            }
+        }
+        
+        // Handle voice mode result
+        function handleVoiceResult(transcript, isFinal) {
+            const transcriptEl = document.getElementById('voiceTranscript');
+            const translationEl = document.getElementById('voiceTranslation');
+            
+            if (transcriptEl) {
+                transcriptEl.innerHTML = `<p class="text-gray-800 font-medium">${transcript}</p>`;
+            }
+            
+            if (isFinal && transcript.trim()) {
+                updateVoiceStatus('Translating...');
+                translateText(transcript).then(() => {
+                    if (translationEl && currentTranslation) {
+                        translationEl.innerHTML = `<p class="text-blue-800 font-medium">${currentTranslation}</p>`;
+                        updateVoiceStatus('Translation complete! Tap to record again.');
+                    }
+                });
+            }
+        }
+        
+        // ========== CAMERA MODE FUNCTIONALITY ==========
+        
+        let cameraStream = null;
+        let isCapturing = false;
+        
+        // Start camera for text recognition
+        async function startCamera() {
+            try {
+                const video = document.getElementById('cameraVideo');
+                const startBtn = document.getElementById('startCameraBtn');
+                const captureBtn = document.getElementById('captureBtn');
+                const stopBtn = document.getElementById('stopCameraBtn');
+                
+                // Request camera permission
+                cameraStream = await navigator.mediaDevices.getUserMedia({ 
+                    video: { 
+                        width: { ideal: 1280 },
+                        height: { ideal: 720 },
+                        facingMode: 'environment' // Use back camera on mobile
+                    } 
+                });
+                
+                video.srcObject = cameraStream;
+                video.play();
+                
+                // Update UI
+                startBtn.classList.add('hidden');
+                captureBtn.classList.remove('hidden');
+                stopBtn.classList.remove('hidden');
+                
+                console.log('Camera started successfully');
+                
+            } catch (error) {
+                console.error('Camera access error:', error);
+                alert('Unable to access camera. Please ensure you have granted camera permissions and try again.');
+            }
+        }
+        
+        // Stop camera
+        function stopCamera() {
+            if (cameraStream) {
+                const tracks = cameraStream.getTracks();
+                tracks.forEach(track => track.stop());
+                cameraStream = null;
+                
+                const video = document.getElementById('cameraVideo');
+                video.srcObject = null;
+                
+                // Update UI
+                const startBtn = document.getElementById('startCameraBtn');
+                const captureBtn = document.getElementById('captureBtn');
+                const stopBtn = document.getElementById('stopCameraBtn');
+                const translationDiv = document.getElementById('cameraTranslation');
+                
+                startBtn.classList.remove('hidden');
+                captureBtn.classList.add('hidden');
+                stopBtn.classList.add('hidden');
+                translationDiv.classList.add('hidden');
+                
+                console.log('Camera stopped');
+            }
+        }
+        
+        // Capture and process image
+        async function captureImage() {
+            if (!cameraStream || isCapturing) return;
+            
+            isCapturing = true;
+            const captureBtn = document.getElementById('captureBtn');
+            captureBtn.innerHTML = '<i class="fas fa-spinner animate-spin mr-2"></i>Processing...';
+            captureBtn.disabled = true;
+            
+            try {
+                const video = document.getElementById('cameraVideo');
+                const canvas = document.getElementById('cameraCanvas');
+                const ctx = canvas.getContext('2d');
+                
+                // Set canvas dimensions to match video
+                canvas.width = video.videoWidth;
+                canvas.height = video.videoHeight;
+                
+                // Draw video frame to canvas
+                ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+                
+                // Convert to base64 for processing
+                const imageData = canvas.toDataURL('image/jpeg', 0.8);
+                
+                // Simulate OCR processing (in a real app, you'd use Tesseract.js or similar)
+                await simulateOCR(imageData);
+                
+            } catch (error) {
+                console.error('Image capture error:', error);
+                alert('Failed to capture image. Please try again.');
+            } finally {
+                isCapturing = false;
+                captureBtn.innerHTML = '<i class="fas fa-camera-retro mr-2"></i>Capture & Translate';
+                captureBtn.disabled = false;
+            }
+        }
+        
+        // Real OCR text recognition using Tesseract.js
+        async function simulateOCR(imageData) {
+            const translationDiv = document.getElementById('cameraTranslation');
+            const detectedTextEl = document.getElementById('detectedText');
+            const translatedTextEl = document.getElementById('cameraTranslatedText');
+            
+            try {
+                // Show processing status
+                detectedTextEl.textContent = 'Analyzing image...';
+                translationDiv.classList.remove('hidden');
+                
+                // Use Tesseract.js for real OCR
+                const { data: { text } } = await Tesseract.recognize(
+                    imageData,
+                    'eng+hin', // Support English and Hindi
+                    {
+                        logger: m => {
+                            if (m.status === 'recognizing text') {
+                                const progress = Math.round(m.progress * 100);
+                                detectedTextEl.textContent = `Processing... ${progress}%`;
+                            }
+                        }
+                    }
+                );
+                
+                // Clean up the detected text
+                const detectedText = text.trim().replace(/\n+/g, ' ').replace(/\s+/g, ' ');
+                
+                if (detectedText && detectedText.length > 0) {
+                    // Display detected text
+                    detectedTextEl.textContent = detectedText;
+                    
+                    // Translate the detected text
+                    try {
+                        await translateText(detectedText);
+                        translatedTextEl.textContent = currentTranslation || 'Translation not available';
+                        translatedTextEl.className = 'text-blue-700 font-medium';
+                    } catch (error) {
+                        translatedTextEl.textContent = 'Translation failed';
+                        translatedTextEl.className = 'text-red-700 font-medium';
+                    }
+                } else {
+                    // Fallback to simulated text if OCR fails
+                    const simulatedTexts = [
+                        "Welcome to India",
+                        "Railway Station", 
+                        "Hotel Booking",
+                        "Emergency Help",
+                        "Tourist Information",
+                        "Restaurant Menu",
+                        "Direction to Airport"
+                    ];
+                    
+                    const fallbackText = simulatedTexts[Math.floor(Math.random() * simulatedTexts.length)];
+                    detectedTextEl.textContent = fallbackText + " (Demo)";
+                    
+                    await translateText(fallbackText);
+                    translatedTextEl.textContent = currentTranslation || 'Translation not available';
+                    translatedTextEl.className = 'text-blue-700 font-medium';
+                }
+                
+            } catch (error) {
+                console.error('OCR Error:', error);
+                
+                // Fallback to demo mode
+                detectedTextEl.textContent = 'Image processing failed - using demo mode';
+                translatedTextEl.textContent = 'Please try again or use text mode';
+                translatedTextEl.className = 'text-orange-600 font-medium';
+            }
+        }
+        
+        // ========== CONVERSATION MODE FUNCTIONALITY ==========
+        
+        let conversationRecorder = null;
+        
+        // Start conversation recording
+        function startConversationRecording(speaker) {
+            if (!recognition) {
+                alert('Speech recognition not supported in this browser');
+                return;
+            }
+            
+            const btn = document.getElementById(speaker === 'user' ? 'userRecordBtn' : 'otherRecordBtn');
+            
+            if (isRecording) {
+                recognition.stop();
+                return;
+            }
+            
+            conversationRecorder = speaker;
+            recognition.lang = getLanguageCode(speaker === 'user' ? fromLang : toLang);
+            recognition.start();
+            isRecording = true;
+            
+            // Update UI
+            btn.innerHTML = '<i class="fas fa-stop mr-2"></i>Stop';
+            btn.classList.add('recording');
+        }
+        
+        // Handle conversation input
+        function handleConversationKeyPress(event) {
+            if (event.key === 'Enter') {
+                const input = document.getElementById('conversationInput');
+                const message = input.value.trim();
+                
+                if (message) {
+                    addConversationMessage(message, 'user');
+                    translateAndAddResponse(message);
+                    input.value = '';
+                }
+            }
+        }
+        
+        // Add message to conversation
+        function addConversationMessage(message, sender) {
+            const area = document.getElementById('conversationArea');
+            const isUser = sender === 'user';
+            
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `mb-4 ${isUser ? 'text-right' : 'text-left'}`;
+            
+            messageDiv.innerHTML = `
+                <div class="inline-block max-w-xs lg:max-w-md px-4 py-2 rounded-lg ${
+                    isUser ? 'bubble-user' : 'bubble-translated'
+                }">
+                    <p class="text-sm">${message}</p>
+                    <span class="text-xs opacity-75">${new Date().toLocaleTimeString()}</span>
+                </div>
+            `;
+            
+            area.appendChild(messageDiv);
+            area.scrollTop = area.scrollHeight;
+            
+            // Clear empty state
+            const emptyState = area.querySelector('.text-center');
+            if (emptyState) emptyState.remove();
+        }
+        
+        // Translate and add response
+        async function translateAndAddResponse(message) {
+            try {
+                await translateText(message, fromLang, toLang);
+                if (currentTranslation) {
+                    addConversationMessage(currentTranslation, 'other');
+                }
+            } catch (error) {
+                addConversationMessage('Translation failed', 'other');
+            }
+        }
+        
+        // Clear conversation
+        function clearConversation() {
+            const area = document.getElementById('conversationArea');
+            area.innerHTML = `
+                <div class="text-center text-gray-500 py-20">
+                    <i class="fas fa-comments text-4xl mb-4"></i>
+                    <p>Start a conversation by speaking or typing</p>
+                </div>
+            `;
+        }
+        
+        // Save translation to local storage
+        function saveTranslation() {
+            if (!currentTranslation) {
+                showNotification('No translation to save', 'warning');
+                return;
+            }
+            
+            const inputText = document.getElementById('inputText').value;
+            const savedTranslations = JSON.parse(localStorage.getItem('savedTranslations') || '[]');
+            
+            const translation = {
+                id: Date.now(),
+                original: inputText,
+                translated: currentTranslation,
+                from: fromLang,
+                to: toLang,
+                timestamp: new Date().toISOString()
+            };
+            
+            savedTranslations.unshift(translation);
+            if (savedTranslations.length > 100) {
+                savedTranslations.splice(100);
+            }
+            
+            localStorage.setItem('savedTranslations', JSON.stringify(savedTranslations));
+            showNotification('Translation saved successfully!', 'success');
+        }
+        
+        // Enhanced recognition setup for different modes
+        function setupRecognitionHandlers() {
+            if (!recognition) return;
+            
+            recognition.onresult = function(event) {
+                const transcript = event.results[event.results.length - 1][0].transcript;
+                const isFinal = event.results[event.results.length - 1].isFinal;
+                
+                if (currentMode === 'voice') {
+                    handleVoiceResult(transcript, isFinal);
+                } else if (currentMode === 'conversation') {
+                    if (isFinal) {
+                        const speaker = conversationRecorder || 'user';
+                        addConversationMessage(transcript, speaker);
+                        if (speaker === 'user') {
+                            translateAndAddResponse(transcript);
+                        }
+                        conversationRecorder = null;
+                    }
+                } else {
+                    handleVoiceInput(transcript, isFinal);
+                }
+            };
+            
+            recognition.onend = function() {
+                isRecording = false;
+                updateVoiceRecordingUI(false);
+                
+                // Reset conversation buttons
+                document.querySelectorAll('#userRecordBtn, #otherRecordBtn').forEach(btn => {
+                    btn.innerHTML = btn.id === 'userRecordBtn' ? 
+                        '<i class="fas fa-microphone mr-2"></i>Speak (You)' : 
+                        '<i class="fas fa-microphone mr-2"></i>Speak (Other Person)';
+                    btn.classList.remove('recording');
+                });
+            };
+        }
+        
+        // Notification system
+        function showNotification(message, type = 'success', duration = 3000) {
+            const toast = document.getElementById('notificationToast');
+            const icon = document.getElementById('toastIcon');
+            const messageEl = document.getElementById('toastMessage');
+            
+            // Set icon and colors based on type
+            let iconClass, iconColor;
+            switch (type) {
+                case 'success':
+                    iconClass = 'fas fa-check-circle';
+                    iconColor = 'text-green-500';
+                    break;
+                case 'error':
+                    iconClass = 'fas fa-exclamation-circle';
+                    iconColor = 'text-red-500';
+                    break;
+                case 'warning':
+                    iconClass = 'fas fa-exclamation-triangle';
+                    iconColor = 'text-yellow-500';
+                    break;
+                case 'info':
+                    iconClass = 'fas fa-info-circle';
+                    iconColor = 'text-blue-500';
+                    break;
+                default:
+                    iconClass = 'fas fa-check-circle';
+                    iconColor = 'text-green-500';
+            }
+            
+            icon.innerHTML = `<i class="${iconClass} ${iconColor} text-xl"></i>`;
+            messageEl.textContent = message;
+            
+            // Show toast
+            toast.classList.remove('hidden');
+            toast.style.transform = 'translateX(100%)';
+            
+            // Animate in
+            setTimeout(() => {
+                toast.style.transform = 'translateX(0)';
+            }, 100);
+            
+            // Auto hide
+            setTimeout(() => {
+                hideNotification();
+            }, duration);
+        }
+        
+        function hideNotification() {
+            const toast = document.getElementById('notificationToast');
+            toast.style.transform = 'translateX(100%)';
+            
+            setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 300);
+        }
+        
+        // Initialize enhanced functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeTranslator();
+            setupRecognitionHandlers();
+            loadTranslationHistory();
+            checkBrowserSupport();
+            
+            // Load voices when available
+            if ('speechSynthesis' in window) {
+                speechSynthesis.onvoiceschanged = function() {
+                    console.log('Voices loaded:', speechSynthesis.getVoices().length);
+                };
+            }
+        });
+        
+    </script>
+</body>
+</html>

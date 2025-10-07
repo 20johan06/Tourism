@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login Fix Tool - TravelEase</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .container {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 30px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+        }
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .step {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            margin: 15px 0;
+            border-radius: 10px;
+            border-left: 4px solid #4CAF50;
+        }
+        input {
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            box-sizing: border-box;
+        }
+        button {
+            background: #4CAF50;
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 5px;
+        }
+        button:hover {
+            background: #45a049;
+        }
+        .success {
+            color: #4CAF50;
+            font-weight: bold;
+        }
+        .error {
+            color: #ff4444;
+            font-weight: bold;
+        }
+        .info {
+            color: #2196F3;
+        }
+        #result {
+            margin-top: 20px;
+            padding: 10px;
+            border-radius: 5px;
+            min-height: 40px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔧 TravelEase Login Fix Tool</h1>
+        
+        <div class="step">
+            <h3>Step 1: Create a New Working Account</h3>
+            <p>Let's create a fresh test account that you can use to login:</p>
+            
+            <input type="text" id="newName" placeholder="Your Name" value="John Benedict">
+            <input type="email" id="newEmail" placeholder="New Email" value="john.test@gmail.com">
+            <input type="tel" id="newMobile" placeholder="Mobile" value="+1234567890">
+            <input type="password" id="newPassword" placeholder="Password" value="NewPass123">
+            
+            <button onclick="createNewAccount()">Create New Account</button>
+            <div id="signupResult"></div>
+        </div>
+
+        <div class="step">
+            <h3>Step 2: Test Login with New Account</h3>
+            <p>After creating the account above, test login with the same credentials:</p>
+            
+            <input type="email" id="testEmail" placeholder="Email" value="john.test@gmail.com">
+            <input type="password" id="testPassword" placeholder="Password" value="NewPass123">
+            
+            <button onclick="testLogin()">Test Login</button>
+            <div id="loginResult"></div>
+        </div>
+
+        <div class="step">
+            <h3>Step 3: Go to Your Login Page</h3>
+            <p>Once Step 2 works, use the same credentials on your actual login page:</p>
+            
+            <button onclick="window.open('login.html', '_blank')">Open Login Page</button>
+            
+            <div class="info">
+                <p><strong>📝 Instructions:</strong></p>
+                <ul>
+                    <li>Use the email and password from Step 1</li>
+                    <li>Click "Login" (not "Sign Up")</li>
+                    <li>You should be redirected to index.html.html</li>
+                </ul>
+            </div>
+        </div>
+
+        <div id="result"></div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:3004/api/auth';
+
+        async function createNewAccount() {
+            const resultDiv = document.getElementById('signupResult');
+            const userData = {
+                name: document.getElementById('newName').value,
+                email: document.getElementById('newEmail').value,
+                mobile: document.getElementById('newMobile').value,
+                password: document.getElementById('newPassword').value
+            };
+
+            try {
+                const response = await fetch(`${API_BASE}/signup`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(userData)
+                });
+
+                const data = await response.json();
+                
+                if (data.status === 'success') {
+                    resultDiv.innerHTML = `<p class="success">✅ Account created successfully!</p>
+                        <p class="info">📧 Email: ${userData.email}</p>
+                        <p class="info">🔒 Password: ${userData.password}</p>
+                        <p class="info">Now try Step 2!</p>`;
+                    
+                    // Auto-fill login form
+                    document.getElementById('testEmail').value = userData.email;
+                    document.getElementById('testPassword').value = userData.password;
+                } else {
+                    resultDiv.innerHTML = `<p class="error">❌ Error: ${data.message}</p>`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<p class="error">❌ Network Error: ${error.message}</p>
+                    <p class="info">Make sure your server is running: node server.js</p>`;
+            }
+        }
+
+        async function testLogin() {
+            const resultDiv = document.getElementById('loginResult');
+            const loginData = {
+                email: document.getElementById('testEmail').value,
+                password: document.getElementById('testPassword').value
+            };
+
+            try {
+                const response = await fetch(`${API_BASE}/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(loginData)
+                });
+
+                const data = await response.json();
+                
+                if (data.status === 'success') {
+                    resultDiv.innerHTML = `<p class="success">✅ Login works perfectly!</p>
+                        <p class="info">👤 Welcome: ${data.data.user.name}</p>
+                        <p class="info">🎯 Now go to Step 3 and use the same credentials on your login page!</p>`;
+                } else {
+                    resultDiv.innerHTML = `<p class="error">❌ Login failed: ${data.message}</p>`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<p class="error">❌ Network Error: ${error.message}</p>`;
+            }
+        }
+
+        // Auto-check if server is running
+        window.onload = async () => {
+            try {
+                const response = await fetch('http://localhost:3004');
+                const data = await response.json();
+                document.getElementById('result').innerHTML = 
+                    `<p class="success">✅ Server is running: ${data.message}</p>`;
+            } catch (error) {
+                document.getElementById('result').innerHTML = 
+                    `<p class="error">❌ Server not running. Please run: node server.js</p>`;
+            }
+        };
+    </script>
+</body>
+</html>

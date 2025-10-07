@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Emergency Services - TravelEase</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-gradient-to-br from-red-50 to-pink-100 min-h-screen">
+    <!-- Header -->
+    <header class="bg-white shadow-sm border-b">
+        <div class="container mx-auto px-4 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-blue-600 rounded-xl flex items-center justify-center">
+                        <i class="fas fa-plane text-white text-lg"></i>
+                    </div>
+                    <h1 class="text-2xl font-bold text-gray-900">TravelEase</h1>
+                </div>
+                <nav class="flex items-center space-x-6">
+                    <a href="index.html.html" class="text-gray-600 hover:text-blue-600 transition-colors">Home</a>
+                    <a href="features-clean.html" class="text-gray-600 hover:text-blue-600 transition-colors">Features</a>
+                    <a href="profile.html" class="text-gray-600 hover:text-blue-600 transition-colors">Profile</a>
+                    <a href="contact.html" class="text-gray-600 hover:text-blue-600 transition-colors">Contact</a>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Emergency Alert Banner -->
+    <div class="bg-red-600 text-white text-center py-2">
+        <p class="font-semibold">🚨 Emergency? Call immediately: Police 100 | Fire 101 | Ambulance 102</p>
+    </div>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-4 py-8">
+        <!-- Feature Header -->
+        <div class="text-center mb-8">
+            <div class="w-20 h-20 bg-red-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                <i class="fas fa-ambulance text-red-600 text-3xl"></i>
+            </div>
+            <h1 class="text-4xl font-bold text-gray-900 mb-2">Emergency Services</h1>
+            <p class="text-xl text-gray-600">Stay safe with instant access to emergency services</p>
+        </div>
+
+        <!-- Emergency Services Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <!-- Police -->
+            <div class="bg-white rounded-2xl shadow-lg p-6 text-center">
+                <div class="w-16 h-16 bg-blue-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-shield-alt text-blue-600 text-2xl"></i>
+                </div>
+                <h3 class="text-xl font-bold text-gray-900 mb-2">Police</h3>
+                <p class="text-gray-600 mb-4">Report crimes, theft, or request police assistance</p>
+                <button onclick="callEmergency('police')" 
+                        class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-6 rounded-xl transition-colors">
+                    <i class="fas fa-phone mr-2"></i>Call 100
+                </button>
+            </div>
+
+            <!-- Fire Service -->
+            <div class="bg-white rounded-2xl shadow-lg p-6 text-center">
+                <div class="w-16 h-16 bg-orange-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-fire-extinguisher text-orange-600 text-2xl"></i>
+                </div>
+                <h3 class="text-xl font-bold text-gray-900 mb-2">Fire Service</h3>
+                <p class="text-gray-600 mb-4">Report fires or request fire department assistance</p>
+                <button onclick="callEmergency('fire')" 
+                        class="w-full bg-orange-600 hover:bg-orange-700 text-white font-semibold py-3 px-6 rounded-xl transition-colors">
+                    <i class="fas fa-phone mr-2"></i>Call 101
+                </button>
+            </div>
+
+            <!-- Ambulance -->
+            <div class="bg-white rounded-2xl shadow-lg p-6 text-center">
+                <div class="w-16 h-16 bg-red-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-ambulance text-red-600 text-2xl"></i>
+                </div>
+                <h3 class="text-xl font-bold text-gray-900 mb-2">Medical Emergency</h3>
+                <p class="text-gray-600 mb-4">Request ambulance or medical assistance</p>
+                <button onclick="callEmergency('medical')" 
+                        class="w-full bg-red-600 hover:bg-red-700 text-white font-semibold py-3 px-6 rounded-xl transition-colors">
+                    <i class="fas fa-phone mr-2"></i>Call 102
+                </button>
+            </div>
+        </div>
+
+        <!-- Current Location & Emergency Contacts -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+            <!-- Location Sharing -->
+            <div class="bg-white rounded-2xl shadow-lg p-6">
+                <h3 class="text-xl font-bold text-gray-900 mb-4 flex items-center">
+                    <i class="fas fa-map-marker-alt text-green-600 mr-3"></i>
+                    Share Your Location
+                </h3>
+                <p class="text-gray-600 mb-4">Share your current location with emergency contacts</p>
+                <div id="locationInfo" class="bg-gray-50 rounded-xl p-4 mb-4 hidden">
+                    <p class="text-sm text-gray-700">Location: <span id="currentLocation">Getting location...</span></p>
+                </div>
+                <button onclick="shareLocation()" 
+                        class="w-full bg-green-600 hover:bg-green-700 text-white font-semibold py-3 px-6 rounded-xl transition-colors">
+                    <i class="fas fa-location-arrow mr-2"></i>Share Location
+                </button>
+            </div>
+
+            <!-- Emergency Contacts -->
+            <div class="bg-white rounded-2xl shadow-lg p-6">
+                <h3 class="text-xl font-bold text-gray-900 mb-4 flex items-center">
+                    <i class="fas fa-users text-purple-600 mr-3"></i>
+                    Emergency Contacts
+                </h3>
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between p-3 bg-gray-50 rounded-xl">
+                        <div>
+                            <p class="font-medium">John Doe</p>
+                            <p class="text-sm text-gray-600">Family</p>
+                        </div>
+                        <button onclick="callContact('+91 98765 43210')" 
+                                class="text-blue-600 hover:text-blue-700">
+                            <i class="fas fa-phone"></i>
+                        </button>
+                    </div>
+                    <div class="flex items-center justify-between p-3 bg-gray-50 rounded-xl">
+                        <div>
+                            <p class="font-medium">Jane Smith</p>
+                            <p class="text-sm text-gray-600">Friend</p>
+                        </div>
+                        <button onclick="callContact('+91 87654 32109')" 
+                                class="text-blue-600 hover:text-blue-700">
+                            <i class="fas fa-phone"></i>
+                        </button>
+                    </div>
+                </div>
+                <button onclick="addContact()" 
+                        class="w-full mt-4 border-2 border-purple-600 text-purple-600 hover:bg-purple-600 hover:text-white font-semibold py-2 px-6 rounded-xl transition-colors">
+                    <i class="fas fa-plus mr-2"></i>Add Contact
+                </button>
+            </div>
+        </div>
+
+        <!-- Safety Tips -->
+        <div class="bg-white rounded-2xl shadow-lg p-6">
+            <h3 class="text-xl font-bold text-gray-900 mb-4 flex items-center">
+                <i class="fas fa-lightbulb text-yellow-600 mr-3"></i>
+                Safety Tips
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="p-4 bg-blue-50 rounded-xl">
+                    <h4 class="font-semibold text-blue-900 mb-2">Before Traveling</h4>
+                    <ul class="text-sm text-blue-800 space-y-1">
+                        <li>• Share your itinerary with family</li>
+                        <li>• Keep emergency numbers handy</li>
+                        <li>• Have backup payment methods</li>
+                        <li>• Keep copies of important documents</li>
+                    </ul>
+                </div>
+                <div class="p-4 bg-green-50 rounded-xl">
+                    <h4 class="font-semibold text-green-900 mb-2">During Emergency</h4>
+                    <ul class="text-sm text-green-800 space-y-1">
+                        <li>• Stay calm and assess the situation</li>
+                        <li>• Call appropriate emergency number</li>
+                        <li>• Share your exact location</li>
+                        <li>• Follow instructions from authorities</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        function callEmergency(type) {
+            const numbers = {
+                'police': '100',
+                'fire': '101',
+                'medical': '102'
+            };
+            
+            const confirmCall = confirm(`Are you sure you want to call ${type} emergency services (${numbers[type]})?`);
+            if (confirmCall) {
+                // In a real app, this would initiate a phone call
+                window.location.href = `tel:${numbers[type]}`;
+            }
+        }
+
+        function callContact(number) {
+            window.location.href = `tel:${number}`;
+        }
+
+        function shareLocation() {
+            if (navigator.geolocation) {
+                document.getElementById('locationInfo').classList.remove('hidden');
+                document.getElementById('currentLocation').innerText = 'Getting your location...';
+                
+                navigator.geolocation.getCurrentPosition(function(position) {
+                    const lat = position.coords.latitude;
+                    const lon = position.coords.longitude;
+                    const locationText = `Latitude: ${lat.toFixed(6)}, Longitude: ${lon.toFixed(6)}`;
+                    
+                    document.getElementById('currentLocation').innerText = locationText;
+                    
+                    // Share location via various methods
+                    if (navigator.share) {
+                        navigator.share({
+                            title: 'My Emergency Location',
+                            text: `I need help! My location is: ${locationText}`,
+                            url: `https://maps.google.com/?q=${lat},${lon}`
+                        });
+                    } else {
+                        // Fallback - copy to clipboard
+                        const shareText = `Emergency Location: ${locationText}\nGoogle Maps: https://maps.google.com/?q=${lat},${lon}`;
+                        navigator.clipboard.writeText(shareText);
+                        alert('Location copied to clipboard! Share this with your emergency contacts.');
+                    }
+                }, function(error) {
+                    alert('Unable to get your location. Please enable location services.');
+                });
+            } else {
+                alert('Geolocation is not supported by this browser.');
+            }
+        }
+
+        function addContact() {
+            const name = prompt('Enter contact name:');
+            const phone = prompt('Enter phone number:');
+            const relation = prompt('Enter relationship (Family/Friend/Other):');
+            
+            if (name && phone) {
+                alert(`Contact ${name} added successfully!`);
+                // In a real app, this would save to database
+            }
+        }
+    </script>
+</body>
+</html>

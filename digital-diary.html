@@ -1,0 +1,1368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digital Travel Diary - TravelEase</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap');
+        body { font-family: 'Poppins', sans-serif; }
+        
+        .diary-card { backdrop-filter: blur(20px); background: rgba(255, 255, 255, 0.95); }
+        .memory-entry { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .memory-entry:hover { transform: translateY(-2px); box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25); }
+        
+        .floating-button { 
+            background: linear-gradient(45deg, #ff6b6b, #ee5a24);
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 25px rgba(238, 90, 36, 0.3);
+        }
+        .floating-button:hover { 
+            transform: scale(1.1) rotate(5deg);
+            box-shadow: 0 15px 35px rgba(238, 90, 36, 0.4);
+        }
+        
+        .timeline-line::before {
+            content: '';
+            position: absolute;
+            left: 24px;
+            top: 60px;
+            bottom: -20px;
+            width: 2px;
+            background: linear-gradient(to bottom, #f59e0b, #10b981, #3b82f6);
+        }
+        
+        .photo-hover:hover { transform: scale(1.1) rotate(3deg); }
+        .glass-card { 
+            background: rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+        }
+        
+        .gradient-text {
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4, #45b7d1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        /* Photo Upload Styles */
+        .custom-scrollbar {
+            scrollbar-width: thin;
+            scrollbar-color: #d1d5db #f3f4f6;
+        }
+        
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f3f4f6;
+            border-radius: 3px;
+        }
+        
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #d1d5db;
+            border-radius: 3px;
+        }
+        
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #9ca3af;
+        }
+        
+        .photo-upload-area {
+            transition: all 0.3s ease;
+        }
+        
+        .photo-upload-area:hover {
+            background: linear-gradient(135deg, rgba(147, 51, 234, 0.1), rgba(236, 72, 153, 0.1));
+            border-color: rgba(147, 51, 234, 0.5);
+            transform: translateY(-2px);
+        }
+        
+        .photo-preview-item {
+            transition: all 0.3s ease;
+        }
+        
+        .photo-preview-item:hover {
+            transform: scale(1.05);
+        }
+        
+        /* Pulse animation for highlighting */
+        @keyframes pulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(238, 90, 36, 0.7);
+            }
+            70% {
+                box-shadow: 0 0 0 10px rgba(238, 90, 36, 0);
+            }
+            100% {
+                box-shadow: 0 0 0 0 rgba(238, 90, 36, 0);
+            }
+        }
+        
+        /* Enhanced Rating Stars */
+        .rating-star {
+            cursor: pointer;
+            transition: all 0.2s ease;
+            user-select: none;
+            outline: none;
+            border: none;
+            background: none;
+            padding: 2px;
+        }
+        
+        .rating-star:hover {
+            transform: scale(1.2);
+            filter: drop-shadow(0 0 8px rgba(251, 191, 36, 0.6));
+        }
+        
+        .rating-star:active {
+            transform: scale(1.1);
+        }
+        
+        .rating-star.selected {
+            animation: starPulse 0.3s ease;
+        }
+        
+        @keyframes starPulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.3); }
+            100% { transform: scale(1.2); }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-purple-50 via-blue-50 to-cyan-50 min-h-screen">
+    <!-- Animated Header -->
+    <header class="glass-card shadow-xl border-b border-white/20 sticky top-0 z-50">
+        <div class="container mx-auto px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-4">
+                    <div class="w-12 h-12 bg-gradient-to-r from-purple-600 to-pink-600 rounded-2xl flex items-center justify-center shadow-lg">
+                        <i class="fas fa-journal-whills text-white text-xl"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-2xl font-bold gradient-text">TravelEase</h1>
+                        <p class="text-xs text-gray-600">Digital Diary</p>
+                    </div>
+                </div>
+                <nav class="flex items-center space-x-8">
+                    <a href="index.html.html" class="text-gray-700 hover:text-purple-600 transition-all duration-300 font-medium relative group">
+                        <i class="fas fa-home mr-1"></i>Home
+                        <span class="absolute -bottom-1 left-0 w-0 h-0.5 bg-purple-600 transition-all group-hover:w-full"></span>
+                    </a>
+                    <a href="index.html.html#features" class="text-gray-700 hover:text-purple-600 transition-all duration-300 font-medium relative group">
+                        <i class="fas fa-th-large mr-1"></i>All Features
+                        <span class="absolute -bottom-1 left-0 w-0 h-0.5 bg-purple-600 transition-all group-hover:w-full"></span>
+                    </a>
+                    <a href="profile.html" class="text-gray-700 hover:text-purple-600 transition-all duration-300 font-medium relative group">
+                        Profile
+                        <span class="absolute -bottom-1 left-0 w-0 h-0.5 bg-purple-600 transition-all group-hover:w-full"></span>
+                    </a>
+                    <button onclick="window.history.back()" class="bg-gradient-to-r from-purple-600 to-pink-600 text-white px-6 py-2 rounded-full font-medium hover:scale-105 transition-transform shadow-lg">
+                        <i class="fas fa-arrow-left mr-2"></i>Back
+                    </button>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="relative overflow-hidden py-20">
+        <div class="absolute inset-0 bg-gradient-to-r from-purple-600/10 via-blue-600/10 to-cyan-600/10"></div>
+        <div class="container mx-auto px-6 text-center relative">
+            <div class="w-24 h-24 bg-gradient-to-r from-purple-600 to-pink-600 rounded-3xl flex items-center justify-center mx-auto mb-6 shadow-2xl transform hover:scale-110 transition-transform duration-300">
+                <i class="fas fa-book-heart text-white text-4xl"></i>
+            </div>
+            <h1 class="text-6xl font-bold gradient-text mb-4 animate-pulse">Digital Travel Diary</h1>
+            <p class="text-2xl text-gray-700 mb-8 max-w-2xl mx-auto">✨ Capture magical moments, preserve precious memories, and relive your adventures forever</p>
+            <div class="flex justify-center space-x-4">
+                <button onclick="scrollToAddMemory()" class="bg-gradient-to-r from-purple-600 to-pink-600 text-white px-8 py-4 rounded-2xl font-bold text-lg hover:scale-105 transition-all shadow-2xl">
+                    <i class="fas fa-plus mr-3"></i>Start New Journey
+                </button>
+                <button onclick="viewAllTrips()" class="glass-card text-purple-600 px-8 py-4 rounded-2xl font-bold text-lg hover:scale-105 transition-all shadow-xl border border-purple-200">
+                    <i class="fas fa-history mr-3"></i>View All Trips
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-6 py-12">
+
+        <div class="max-w-7xl mx-auto">
+            <!-- Current Trip Showcase -->
+            <div class="diary-card rounded-3xl shadow-2xl p-8 mb-12 border border-white/20">
+                <div class="flex items-center justify-between mb-8">
+                    <div class="flex items-center space-x-4">
+                        <div class="w-16 h-16 bg-gradient-to-r from-orange-500 to-pink-500 rounded-2xl flex items-center justify-center shadow-lg">
+                            <i class="fas fa-map-marked-alt text-white text-2xl"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-3xl font-bold text-gray-900">Mumbai Adventure</h2>
+                            <p class="text-gray-600 flex items-center mt-1">
+                                <i class="fas fa-calendar-alt mr-2"></i>Sept 24-29, 2025 
+                                <span class="ml-4 px-3 py-1 bg-green-100 text-green-800 rounded-full text-sm font-medium">
+                                    <i class="fas fa-circle text-xs mr-1"></i>Active Trip
+                                </span>
+                            </p>
+                        </div>
+                    </div>
+                    <div class="flex gap-4" id="add-memory-section">
+                        <button onclick="addEntry()" class="floating-button text-white font-bold py-3 px-6 rounded-2xl hover:scale-105 transition-all">
+                            <i class="fas fa-plus mr-2"></i>Add Memory
+                        </button>
+                        <button onclick="shareTrip()" class="glass-card text-purple-600 font-bold py-3 px-6 rounded-2xl hover:scale-105 transition-all border border-purple-200">
+                            <i class="fas fa-share-alt mr-2"></i>Share
+                        </button>
+                        <button onclick="exportDiary()" class="bg-gradient-to-r from-blue-600 to-cyan-600 text-white font-bold py-3 px-6 rounded-2xl hover:scale-105 transition-all shadow-lg">
+                            <i class="fas fa-download mr-2"></i>Export
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Enhanced Trip Stats -->
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-6 mb-8">
+                    <div class="text-center p-6 bg-gradient-to-br from-orange-50 to-red-50 rounded-2xl border border-orange-100 hover:scale-105 transition-transform">
+                        <div class="w-12 h-12 bg-gradient-to-r from-orange-500 to-red-500 rounded-full flex items-center justify-center mx-auto mb-3">
+                            <i class="fas fa-calendar-days text-white"></i>
+                        </div>
+                        <div class="text-3xl font-bold text-orange-600 mb-1">5</div>
+                        <div class="text-sm text-gray-600 font-medium">Days Exploring</div>
+                    </div>
+                    <div class="text-center p-6 bg-gradient-to-br from-blue-50 to-cyan-50 rounded-2xl border border-blue-100 hover:scale-105 transition-transform">
+                        <div class="w-12 h-12 bg-gradient-to-r from-blue-500 to-cyan-500 rounded-full flex items-center justify-center mx-auto mb-3">
+                            <i class="fas fa-camera text-white"></i>
+                        </div>
+                        <div class="text-3xl font-bold text-blue-600 mb-1">247</div>
+                        <div class="text-sm text-gray-600 font-medium">Photos Captured</div>
+                    </div>
+                    <div class="text-center p-6 bg-gradient-to-br from-green-50 to-emerald-50 rounded-2xl border border-green-100 hover:scale-105 transition-transform">
+                        <div class="w-12 h-12 bg-gradient-to-r from-green-500 to-emerald-500 rounded-full flex items-center justify-center mx-auto mb-3">
+                            <i class="fas fa-map-pin text-white"></i>
+                        </div>
+                        <div class="text-3xl font-bold text-green-600 mb-1">12</div>
+                        <div class="text-sm text-gray-600 font-medium">Places Visited</div>
+                    </div>
+                    <div class="text-center p-6 bg-gradient-to-br from-purple-50 to-pink-50 rounded-2xl border border-purple-100 hover:scale-105 transition-transform">
+                        <div class="w-12 h-12 bg-gradient-to-r from-purple-500 to-pink-500 rounded-full flex items-center justify-center mx-auto mb-3">
+                            <i class="fas fa-heart text-white"></i>
+                        </div>
+                        <div class="text-3xl font-bold text-purple-600 mb-1">89</div>
+                        <div class="text-sm text-gray-600 font-medium">Precious Memories</div>
+                    </div>
+                </div>
+
+                <!-- Enhanced Memory Timeline -->
+                <div class="relative">
+                    <div class="flex items-center justify-between mb-8">
+                        <h3 class="text-2xl font-bold text-gray-900 flex items-center">
+                            <i class="fas fa-route text-purple-600 mr-3"></i>
+                            Journey Timeline
+                        </h3>
+                        <div class="flex gap-2">
+                            <button onclick="toggleView('timeline')" class="px-4 py-2 bg-purple-100 text-purple-600 rounded-xl font-medium hover:bg-purple-200 transition-colors">
+                                <i class="fas fa-timeline mr-2"></i>Timeline
+                            </button>
+                            <button onclick="toggleView('grid')" class="px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-xl font-medium transition-colors">
+                                <i class="fas fa-th mr-2"></i>Grid
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="timeline-line relative space-y-8">
+                        <!-- Day 1 Memory -->
+                        <div class="memory-entry diary-card rounded-2xl p-6 ml-12 border border-white/20 shadow-xl">
+                            <div class="absolute -left-12 top-6">
+                                <div class="w-12 h-12 bg-gradient-to-r from-orange-500 to-red-500 rounded-full flex items-center justify-center text-white font-bold text-lg shadow-lg border-4 border-white">
+                                    1
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-start justify-between mb-4">
+                                <div>
+                                    <h4 class="text-xl font-bold text-gray-900 mb-2">✈️ Arrival in the City of Dreams</h4>
+                                    <p class="text-sm text-purple-600 font-medium bg-purple-50 px-3 py-1 rounded-full inline-block">
+                                        <i class="fas fa-clock mr-1"></i>Today, 2:30 PM
+                                    </p>
+                                </div>
+                                <button onclick="editMemory(1)" class="text-gray-400 hover:text-purple-600 transition-colors">
+                                    <i class="fas fa-edit text-lg"></i>
+                                </button>
+                            </div>
+                            
+                            <p class="text-gray-700 mb-4 leading-relaxed">🌟 What an incredible start! Landed at Mumbai airport and the energy hit me immediately. The chaos, the sounds, the smells - it's overwhelming in the best possible way. Checked into the magnificent Hotel Taj and wow, the view of the Gateway of India is breathtaking!</p>
+                            
+                            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
+                                <div class="flex items-center p-3 bg-orange-50 rounded-xl">
+                                    <i class="fas fa-map-marker-alt text-orange-600 mr-2"></i>
+                                    <div>
+                                        <p class="text-xs text-gray-500">Location</p>
+                                        <p class="font-medium text-gray-900">Colaba, Mumbai</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-center p-3 bg-blue-50 rounded-xl">
+                                    <i class="fas fa-camera text-blue-600 mr-2"></i>
+                                    <div>
+                                        <p class="text-xs text-gray-500">Photos</p>
+                                        <p class="font-medium text-gray-900">47 photos</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-center p-3 bg-yellow-50 rounded-xl">
+                                    <i class="fas fa-star text-yellow-600 mr-2"></i>
+                                    <div>
+                                        <p class="text-xs text-gray-500">Rating</p>
+                                        <p class="text-yellow-500 font-bold">★★★★★</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-center p-3 bg-green-50 rounded-xl">
+                                    <i class="fas fa-rupee-sign text-green-600 mr-2"></i>
+                                    <div>
+                                        <p class="text-xs text-gray-500">Spent</p>
+                                        <p class="font-medium text-gray-900">₹8,500</p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="flex flex-wrap gap-2">
+                                <span class="px-3 py-1 bg-orange-100 text-orange-800 rounded-full text-sm font-medium">#FirstDay</span>
+                                <span class="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm font-medium">#Mumbai</span>
+                                <span class="px-3 py-1 bg-purple-100 text-purple-800 rounded-full text-sm font-medium">#TajHotel</span>
+                                <span class="px-3 py-1 bg-green-100 text-green-800 rounded-full text-sm font-medium">#Adventure</span>
+                            </div>
+                        </div>
+
+                        <!-- Day 2 Memory -->
+                        <div class="memory-entry diary-card rounded-2xl p-6 ml-12 border border-white/20 shadow-xl">
+                            <div class="absolute -left-12 top-6">
+                                <div class="w-12 h-12 bg-gradient-to-r from-blue-500 to-cyan-500 rounded-full flex items-center justify-center text-white font-bold text-lg shadow-lg border-4 border-white">
+                                    2
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-start justify-between mb-4">
+                                <div>
+                                    <h4 class="text-xl font-bold text-gray-900 mb-2">🏛️ Icons & Legends</h4>
+                                    <p class="text-sm text-blue-600 font-medium bg-blue-50 px-3 py-1 rounded-full inline-block">
+                                        <i class="fas fa-clock mr-1"></i>Yesterday, 6:00 PM
+                                    </p>
+                                </div>
+                                <button onclick="editMemory(2)" class="text-gray-400 hover:text-blue-600 transition-colors">
+                                    <i class="fas fa-edit text-lg"></i>
+                                </button>
+                            </div>
+                            
+                            <p class="text-gray-700 mb-4 leading-relaxed">🚢 Gateway of India was even more majestic in person! The boat ride to Elephanta Caves was incredible - learned so much about ancient Indian art. The evening at Marine Drive was pure magic - watching the sunset with hundreds of locals was such a beautiful cultural moment.</p>
+                            
+                            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
+                                <div class="flex items-center p-3 bg-blue-50 rounded-xl">
+                                    <i class="fas fa-map-marker-alt text-blue-600 mr-2"></i>
+                                    <div>
+                                        <p class="text-xs text-gray-500">Location</p>
+                                        <p class="font-medium text-gray-900">Gateway of India</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-center p-3 bg-cyan-50 rounded-xl">
+                                    <i class="fas fa-camera text-cyan-600 mr-2"></i>
+                                    <div>
+                                        <p class="text-xs text-gray-500">Photos</p>
+                                        <p class="font-medium text-gray-900">89 photos</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-center p-3 bg-yellow-50 rounded-xl">
+                                    <i class="fas fa-star text-yellow-600 mr-2"></i>
+                                    <div>
+                                        <p class="text-xs text-gray-500">Rating</p>
+                                        <p class="text-yellow-500 font-bold">★★★★★</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-center p-3 bg-green-50 rounded-xl">
+                                    <i class="fas fa-rupee-sign text-green-600 mr-2"></i>
+                                    <div>
+                                        <p class="text-xs text-gray-500">Spent</p>
+                                        <p class="font-medium text-gray-900">₹3,200</p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="flex flex-wrap gap-2">
+                                <span class="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm font-medium">#Gateway</span>
+                                <span class="px-3 py-1 bg-cyan-100 text-cyan-800 rounded-full text-sm font-medium">#ElephantaCaves</span>
+                                <span class="px-3 py-1 bg-orange-100 text-orange-800 rounded-full text-sm font-medium">#MarineDrive</span>
+                                <span class="px-3 py-1 bg-purple-100 text-purple-800 rounded-full text-sm font-medium">#Sunset</span>
+                            </div>
+                        </div>
+
+                        <!-- Day 3 Memory -->
+                        <div class="memory-entry diary-card rounded-2xl p-6 ml-12 border border-white/20 shadow-xl">
+                            <div class="absolute -left-12 top-6">
+                                <div class="w-12 h-12 bg-gradient-to-r from-green-500 to-emerald-500 rounded-full flex items-center justify-center text-white font-bold text-lg shadow-lg border-4 border-white">
+                                    3
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-start justify-between mb-4">
+                                <div>
+                                    <h4 class="text-xl font-bold text-gray-900 mb-2">🎬 Bollywood Magic & Street Flavors</h4>
+                                    <p class="text-sm text-green-600 font-medium bg-green-50 px-3 py-1 rounded-full inline-block">
+                                        <i class="fas fa-clock mr-1"></i>2 days ago, 8:00 PM
+                                    </p>
+                                </div>
+                                <button onclick="editMemory(3)" class="text-gray-400 hover:text-green-600 transition-colors">
+                                    <i class="fas fa-edit text-lg"></i>
+                                </button>
+                            </div>
+                            
+                            <p class="text-gray-700 mb-4 leading-relaxed">🎭 Film City blew my mind! Actually witnessed a Bollywood movie being shot - the scale, the energy, the passion was incredible. The evening food tour in Mohammed Ali Road was a sensory overload in the best way. Every bite told a story!</p>
+                            
+                            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
+                                <div class="flex items-center p-3 bg-green-50 rounded-xl">
+                                    <i class="fas fa-map-marker-alt text-green-600 mr-2"></i>
+                                    <div>
+                                        <p class="text-xs text-gray-500">Location</p>
+                                        <p class="font-medium text-gray-900">Film City, Goregaon</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-center p-3 bg-emerald-50 rounded-xl">
+                                    <i class="fas fa-camera text-emerald-600 mr-2"></i>
+                                    <div>
+                                        <p class="text-xs text-gray-500">Photos</p>
+                                        <p class="font-medium text-gray-900">111 photos</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-center p-3 bg-yellow-50 rounded-xl">
+                                    <i class="fas fa-star text-yellow-600 mr-2"></i>
+                                    <div>
+                                        <p class="text-xs text-gray-500">Rating</p>
+                                        <p class="text-yellow-500 font-bold">★★★★★</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-center p-3 bg-red-50 rounded-xl">
+                                    <i class="fas fa-rupee-sign text-red-600 mr-2"></i>
+                                    <div>
+                                        <p class="text-xs text-gray-500">Spent</p>
+                                        <p class="font-medium text-gray-900">₹2,800</p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="flex flex-wrap gap-2">
+                                <span class="px-3 py-1 bg-purple-100 text-purple-800 rounded-full text-sm font-medium">#Bollywood</span>
+                                <span class="px-3 py-1 bg-orange-100 text-orange-800 rounded-full text-sm font-medium">#FilmCity</span>
+                                <span class="px-3 py-1 bg-red-100 text-red-800 rounded-full text-sm font-medium">#StreetFood</span>
+                                <span class="px-3 py-1 bg-yellow-100 text-yellow-800 rounded-full text-sm font-medium">#Foodie</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Enhanced Photo Gallery -->
+            <div class="diary-card rounded-2xl p-6 mb-8 border border-white/20 shadow-xl">
+                <div class="flex items-center justify-between mb-6">
+                    <h3 class="text-2xl font-bold text-gray-900 flex items-center">
+                        <i class="fas fa-images text-pink-600 mr-3"></i>
+                        Photo Memories
+                    </h3>
+                    <div class="flex gap-2">
+                        <button onclick="uploadPhoto()" class="px-4 py-2 bg-gradient-to-r from-pink-500 to-purple-600 text-white rounded-xl font-medium hover:shadow-lg transform hover:scale-105 transition-all" title="Upload new photo">
+                            <i class="fas fa-plus mr-2"></i>Add Photo
+                        </button>
+                        <button onclick="galleryView('grid')" class="px-4 py-2 bg-pink-100 text-pink-600 rounded-xl font-medium hover:bg-pink-200 transition-colors" title="Grid view">
+                            <i class="fas fa-th mr-2"></i>Grid
+                        </button>
+                        <button onclick="galleryView('slideshow')" class="px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-xl font-medium transition-colors" title="Slideshow view">
+                            <i class="fas fa-play mr-2"></i>Slideshow
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Photo Stats -->
+                <div class="grid grid-cols-4 gap-4 mb-6">
+                    <div class="bg-white/50 backdrop-blur-sm rounded-xl p-4 text-center border border-white/20">
+                        <div class="text-2xl font-bold text-pink-600 mb-1">247</div>
+                        <div class="text-sm text-gray-600">Total Photos</div>
+                    </div>
+                    <div class="bg-white/50 backdrop-blur-sm rounded-xl p-4 text-center border border-white/20">
+                        <div class="text-2xl font-bold text-purple-600 mb-1">12</div>
+                        <div class="text-sm text-gray-600">Locations</div>
+                    </div>
+                    <div class="bg-white/50 backdrop-blur-sm rounded-xl p-4 text-center border border-white/20">
+                        <div class="text-2xl font-bold text-blue-600 mb-1">45</div>
+                        <div class="text-sm text-gray-600">Favorites</div>
+                    </div>
+                    <div class="bg-white/50 backdrop-blur-sm rounded-xl p-4 text-center border border-white/20">
+                        <div class="text-2xl font-bold text-green-600 mb-1">3.2GB</div>
+                        <div class="text-sm text-gray-600">Storage</div>
+                    </div>
+                </div>
+                
+                <!-- Enhanced Photo Grid -->
+                <div class="photo-masonry grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                    <!-- Featured Photo - Larger -->
+                    <div class="col-span-2 row-span-2 relative group cursor-pointer overflow-hidden rounded-2xl shadow-lg hover:shadow-2xl transition-all">
+                        <img src="https://images.unsplash.com/photo-1570168007204-dfb528c6958f?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" 
+                             alt="Gateway of India" 
+                             class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-80 group-hover:opacity-100 transition-opacity">
+                            <div class="absolute top-4 right-4 flex gap-2">
+                                <button onclick="likePhoto(1)" class="w-8 h-8 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center text-white hover:bg-red-500/80 transition-colors" title="Like photo">
+                                    <i class="fas fa-heart text-sm"></i>
+                                </button>
+                                <button onclick="sharePhoto(1)" class="w-8 h-8 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center text-white hover:bg-blue-500/80 transition-colors" title="Share photo">
+                                    <i class="fas fa-share text-sm"></i>
+                                </button>
+                            </div>
+                            <div class="absolute bottom-4 left-4 right-4">
+                                <h4 class="text-white font-bold text-lg mb-2">🏛️ Gateway of India</h4>
+                                <p class="text-white/80 text-sm mb-2">The iconic monument that welcomed me to Mumbai's magic</p>
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center text-white/70 text-xs">
+                                        <i class="fas fa-calendar mr-1"></i>
+                                        Today, 2:30 PM
+                                    </div>
+                                    <div class="flex items-center text-yellow-400 text-xs">
+                                        <i class="fas fa-heart mr-1"></i>
+                                        23 likes
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Regular Photos -->
+                    <div class="relative group cursor-pointer overflow-hidden rounded-xl shadow-md hover:shadow-xl transition-all">
+                        <img src="https://images.unsplash.com/photo-1587474260584-136574528ed5?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80" 
+                             alt="Marine Drive" 
+                             class="w-full h-40 object-cover group-hover:scale-110 transition-transform duration-500">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity">
+                            <div class="absolute top-2 right-2">
+                                <button onclick="likePhoto(2)" class="w-7 h-7 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center text-white hover:bg-red-500/80 transition-colors" title="Like photo">
+                                    <i class="fas fa-heart text-xs"></i>
+                                </button>
+                            </div>
+                            <div class="absolute bottom-2 left-2 right-2">
+                                <div class="text-white font-medium text-sm">🌅 Marine Drive</div>
+                                <div class="text-white/70 text-xs">Sunset magic</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="relative group cursor-pointer overflow-hidden rounded-xl shadow-md hover:shadow-xl transition-all">
+                        <img src="https://images.unsplash.com/photo-1524492412937-b28074a5d7da?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80" 
+                             alt="Bollywood" 
+                             class="w-full h-40 object-cover group-hover:scale-110 transition-transform duration-500">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity">
+                            <div class="absolute top-2 right-2">
+                                <button onclick="likePhoto(3)" class="w-7 h-7 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center text-white hover:bg-red-500/80 transition-colors" title="Like photo">
+                                    <i class="fas fa-heart text-xs"></i>
+                                </button>
+                            </div>
+                            <div class="absolute bottom-2 left-2 right-2">
+                                <div class="text-white font-medium text-sm">🎬 Film City</div>
+                                <div class="text-white/70 text-xs">Behind the scenes</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="relative group cursor-pointer overflow-hidden rounded-xl shadow-md hover:shadow-xl transition-all">
+                        <img src="https://images.unsplash.com/photo-1596797038530-2c107229654b?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80" 
+                             alt="Street Food" 
+                             class="w-full h-40 object-cover group-hover:scale-110 transition-transform duration-500">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity">
+                            <div class="absolute top-2 right-2">
+                                <button onclick="likePhoto(4)" class="w-7 h-7 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center text-white hover:bg-red-500/80 transition-colors" title="Like photo">
+                                    <i class="fas fa-heart text-xs"></i>
+                                </button>
+                            </div>
+                            <div class="absolute bottom-2 left-2 right-2">
+                                <div class="text-white font-medium text-sm">🍛 Street Food</div>
+                                <div class="text-white/70 text-xs">Flavor explosion</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="relative group cursor-pointer overflow-hidden rounded-xl shadow-md hover:shadow-xl transition-all">
+                        <img src="https://images.unsplash.com/photo-1582510003544-4d00b7f74220?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80" 
+                             alt="Local Market" 
+                             class="w-full h-40 object-cover group-hover:scale-110 transition-transform duration-500">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity">
+                            <div class="absolute top-2 right-2">
+                                <button onclick="likePhoto(5)" class="w-7 h-7 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center text-white hover:bg-red-500/80 transition-colors" title="Like photo">
+                                    <i class="fas fa-heart text-xs"></i>
+                                </button>
+                            </div>
+                            <div class="absolute bottom-2 left-2 right-2">
+                                <div class="text-white font-medium text-sm">🛒 Crawford Market</div>
+                                <div class="text-white/70 text-xs">Local treasures</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="relative group cursor-pointer overflow-hidden rounded-xl shadow-md hover:shadow-xl transition-all">
+                        <img src="https://images.unsplash.com/photo-1539650116574-75c0c6d73a0e?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80" 
+                             alt="Architecture" 
+                             class="w-full h-40 object-cover group-hover:scale-110 transition-transform duration-500">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity">
+                            <div class="absolute top-2 right-2">
+                                <button onclick="likePhoto(6)" class="w-7 h-7 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center text-white hover:bg-red-500/80 transition-colors" title="Like photo">
+                                    <i class="fas fa-heart text-xs"></i>
+                                </button>
+                            </div>
+                            <div class="absolute bottom-2 left-2 right-2">
+                                <div class="text-white font-medium text-sm">🏛️ Architecture</div>
+                                <div class="text-white/70 text-xs">Colonial beauty</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Load More Button -->
+                <div class="text-center mt-8">
+                    <button onclick="loadMorePhotos()" class="px-8 py-3 bg-gradient-to-r from-pink-500 to-purple-600 text-white rounded-xl font-medium hover:shadow-lg transform hover:scale-105 transition-all" title="Load more photos">
+                        <i class="fas fa-images mr-2"></i>Load More Memories
+                    </button>
+                </div>
+            </div>
+
+            <!-- Enhanced Previous Trips -->
+            <div class="diary-card rounded-2xl p-6 border border-white/20 shadow-xl">
+                <div class="flex items-center justify-between mb-6">
+                    <h3 class="text-2xl font-bold text-gray-900 flex items-center">
+                        <i class="fas fa-map-marked-alt text-emerald-600 mr-3"></i>
+                        Travel Chronicles
+                    </h3>
+                    <button onclick="viewAllTrips()" class="px-4 py-2 text-emerald-600 hover:bg-emerald-50 rounded-xl font-medium transition-colors" title="View all trips">
+                        <i class="fas fa-list mr-2"></i>View All
+                    </button>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <!-- Kerala Trip -->
+                    <div class="group relative overflow-hidden rounded-2xl cursor-pointer transform hover:scale-105 transition-all duration-300 shadow-lg hover:shadow-2xl">
+                        <div class="absolute inset-0 bg-gradient-to-br from-emerald-500/90 to-green-600/90"></div>
+                        <img src="https://images.unsplash.com/photo-1602216056096-3b40cc0c9944?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="Kerala Backwaters" class="w-full h-48 object-cover">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent">
+                            <div class="absolute top-4 right-4">
+                                <span class="bg-emerald-500 text-white px-3 py-1 rounded-full text-xs font-medium">
+                                    ⭐ 4.8
+                                </span>
+                            </div>
+                            <div class="absolute bottom-4 left-4 right-4">
+                                <h4 class="text-white font-bold text-lg mb-2">🚤 Kerala Backwaters</h4>
+                                <p class="text-white/80 text-sm mb-3">Serene houseboats, lush greenery, and peaceful waters</p>
+                                <div class="flex items-center justify-between">
+                                    <div class="space-y-1">
+                                        <p class="text-white/70 text-xs">March 2024 • 7 days</p>
+                                        <p class="text-emerald-300 text-sm font-medium">📸 18 memories</p>
+                                    </div>
+                                    <button onclick="openTrip('kerala')" class="w-10 h-10 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center text-white hover:bg-emerald-500/80 transition-colors" title="View trip details">
+                                        <i class="fas fa-arrow-right"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Rajasthan Trip -->
+                    <div class="group relative overflow-hidden rounded-2xl cursor-pointer transform hover:scale-105 transition-all duration-300 shadow-lg hover:shadow-2xl">
+                        <div class="absolute inset-0 bg-gradient-to-br from-orange-500/90 to-red-600/90"></div>
+                        <img src="https://images.unsplash.com/photo-1477587458883-47145ed94245?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="Rajasthan Heritage" class="w-full h-48 object-cover">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent">
+                            <div class="absolute top-4 right-4">
+                                <span class="bg-orange-500 text-white px-3 py-1 rounded-full text-xs font-medium">
+                                    ⭐ 4.9
+                                </span>
+                            </div>
+                            <div class="absolute bottom-4 left-4 right-4">
+                                <h4 class="text-white font-bold text-lg mb-2">🏰 Rajasthan Heritage</h4>
+                                <p class="text-white/80 text-sm mb-3">Royal palaces, vibrant culture, and desert adventures</p>
+                                <div class="flex items-center justify-between">
+                                    <div class="space-y-1">
+                                        <p class="text-white/70 text-xs">January 2024 • 10 days</p>
+                                        <p class="text-orange-300 text-sm font-medium">📸 25 memories</p>
+                                    </div>
+                                    <button onclick="openTrip('rajasthan')" class="w-10 h-10 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center text-white hover:bg-orange-500/80 transition-colors" title="View trip details">
+                                        <i class="fas fa-arrow-right"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Goa Trip -->
+                    <div class="group relative overflow-hidden rounded-2xl cursor-pointer transform hover:scale-105 transition-all duration-300 shadow-lg hover:shadow-2xl">
+                        <div class="absolute inset-0 bg-gradient-to-br from-blue-500/90 to-cyan-600/90"></div>
+                        <img src="https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="Goa Beaches" class="w-full h-48 object-cover">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent">
+                            <div class="absolute top-4 right-4">
+                                <span class="bg-blue-500 text-white px-3 py-1 rounded-full text-xs font-medium">
+                                    ⭐ 4.7
+                                </span>
+                            </div>
+                            <div class="absolute bottom-4 left-4 right-4">
+                                <h4 class="text-white font-bold text-lg mb-2">🏖️ Goa Beaches</h4>
+                                <p class="text-white/80 text-sm mb-3">Sun, sand, surf, and vibrant nightlife</p>
+                                <div class="flex items-center justify-between">
+                                    <div class="space-y-1">
+                                        <p class="text-white/70 text-xs">December 2023 • 5 days</p>
+                                        <p class="text-blue-300 text-sm font-medium">📸 22 memories</p>
+                                    </div>
+                                    <button onclick="openTrip('goa')" class="w-10 h-10 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center text-white hover:bg-blue-500/80 transition-colors" title="View trip details">
+                                        <i class="fas fa-arrow-right"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Quick Stats -->
+                <div class="mt-8 pt-6 border-t border-gray-200">
+                    <div class="grid grid-cols-4 gap-4">
+                        <div class="text-center">
+                            <div class="text-2xl font-bold text-emerald-600 mb-1">4</div>
+                            <div class="text-sm text-gray-600">Total Trips</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-2xl font-bold text-blue-600 mb-1">31</div>
+                            <div class="text-sm text-gray-600">Days Traveled</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-2xl font-bold text-purple-600 mb-1">87</div>
+                            <div class="text-sm text-gray-600">Memories</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-2xl font-bold text-orange-600 mb-1">12</div>
+                            <div class="text-sm text-gray-600">States Visited</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Digital Diary Data Storage
+        let diaryData = {
+            memories: [
+                {
+                    id: 1,
+                    title: "✈️ Arrival in the City of Dreams",
+                    location: "Colaba, Mumbai",
+                    date: "Today, 2:30 PM",
+                    description: "🌟 What an incredible start! Landed at Mumbai airport and the energy hit me immediately. The chaos, the sounds, the smells - it's overwhelming in the best possible way. Checked into the magnificent Hotel Taj and wow, the view of the Gateway of India is breathtaking!",
+                    rating: 5,
+                    photos: 47,
+                    spent: 8500,
+                    tags: ["#FirstDay", "#Mumbai", "#TajHotel", "#Adventure"]
+                },
+                {
+                    id: 2,
+                    title: "🏛️ Icons & Legends",
+                    location: "Gateway of India",
+                    date: "Yesterday, 6:00 PM",
+                    description: "🚢 Gateway of India was even more majestic in person! The boat ride to Elephanta Caves was incredible - learned so much about ancient Indian art. The evening at Marine Drive was pure magic - watching the sunset with hundreds of locals was such a beautiful cultural moment.",
+                    rating: 5,
+                    photos: 89,
+                    spent: 3200,
+                    tags: ["#Gateway", "#ElephantaCaves", "#MarineDrive", "#Sunset"]
+                },
+                {
+                    id: 3,
+                    title: "🎬 Bollywood Magic & Street Flavors",
+                    location: "Film City, Goregaon",
+                    date: "2 days ago, 8:00 PM",
+                    description: "🎭 Film City blew my mind! Actually witnessed a Bollywood movie being shot - the scale, the energy, the passion was incredible. The evening food tour in Mohammed Ali Road was a sensory overload in the best way. Every bite told a story!",
+                    rating: 5,
+                    photos: 111,
+                    spent: 2800,
+                    tags: ["#Bollywood", "#FilmCity", "#StreetFood", "#Foodie"]
+                }
+            ],
+            photos: [
+                { id: 1, src: "https://images.unsplash.com/photo-1570168007204-dfb528c6958f", title: "🏛️ Gateway of India", description: "The iconic monument that welcomed me to Mumbai's magic", likes: 23, date: "Today, 2:30 PM" },
+                { id: 2, src: "https://images.unsplash.com/photo-1587474260584-136574528ed5", title: "🌅 Marine Drive", description: "Sunset magic", likes: 15, date: "Yesterday" },
+                { id: 3, src: "https://images.unsplash.com/photo-1524492412937-b28074a5d7da", title: "🎬 Film City", description: "Behind the scenes", likes: 31, date: "2 days ago" },
+                { id: 4, src: "https://images.unsplash.com/photo-1596797038530-2c107229654b", title: "🍛 Street Food", description: "Flavor explosion", likes: 42, date: "2 days ago" },
+                { id: 5, src: "https://images.unsplash.com/photo-1582510003544-4d00b7f74220", title: "🛒 Crawford Market", description: "Local treasures", likes: 18, date: "Yesterday" },
+                { id: 6, src: "https://images.unsplash.com/photo-1539650116574-75c0c6d73a0e", title: "🏛️ Architecture", description: "Colonial beauty", likes: 27, date: "Today" }
+            ],
+            trips: [
+                { id: 'kerala', name: '🚤 Kerala Backwaters', date: 'March 2024', duration: '7 days', memories: 18, rating: 4.8, image: 'https://images.unsplash.com/photo-1602216056096-3b40cc0c9944' },
+                { id: 'rajasthan', name: '🏰 Rajasthan Heritage', date: 'January 2024', duration: '10 days', memories: 25, rating: 4.9, image: 'https://images.unsplash.com/photo-1477587458883-47145ed94245' },
+                { id: 'goa', name: '🏖️ Goa Beaches', date: 'December 2023', duration: '5 days', memories: 22, rating: 4.7, image: 'https://images.unsplash.com/photo-1512343879784-a960bf40e7f2' }
+            ],
+            stats: {
+                totalPhotos: 247,
+                totalTrips: 4,
+                daysTraveled: 31,
+                memoriesCreated: 87,
+                statesVisited: 12
+            }
+        };
+
+        let currentView = 'timeline';
+        let currentGalleryView = 'grid';
+        let likedPhotos = new Set();
+
+        // Enhanced Digital Diary Functions
+        function addEntry() {
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4';
+            modal.innerHTML = `
+                <div class="bg-white rounded-2xl p-8 max-w-lg w-full transform scale-95 opacity-0 transition-all duration-300 max-h-[90vh] overflow-y-auto">
+                    <h3 class="text-2xl font-bold text-gray-900 mb-6 flex items-center">
+                        <i class="fas fa-plus-circle text-purple-600 mr-3"></i>
+                        Add New Memory
+                    </h3>
+                    <form onsubmit="submitNewMemory(event)">
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Memory Title *</label>
+                                <input type="text" id="memoryTitle" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-transparent" placeholder="Enter a memorable title..." required>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Location</label>
+                                <input type="text" id="memoryLocation" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-transparent" placeholder="Where did this happen?">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Date & Time</label>
+                                <input type="datetime-local" id="memoryDate" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-transparent">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Experience Rating</label>
+                                <div class="flex space-x-2" id="ratingStars">
+                                    <button type="button" onclick="setRating(1)" onmouseover="previewRating(1)" onmouseout="resetRatingPreview()" class="rating-star text-2xl text-gray-300 hover:text-yellow-500 transition-colors" title="Poor">★</button>
+                                    <button type="button" onclick="setRating(2)" onmouseover="previewRating(2)" onmouseout="resetRatingPreview()" class="rating-star text-2xl text-gray-300 hover:text-yellow-500 transition-colors" title="Fair">★</button>
+                                    <button type="button" onclick="setRating(3)" onmouseover="previewRating(3)" onmouseout="resetRatingPreview()" class="rating-star text-2xl text-gray-300 hover:text-yellow-500 transition-colors" title="Good">★</button>
+                                    <button type="button" onclick="setRating(4)" onmouseover="previewRating(4)" onmouseout="resetRatingPreview()" class="rating-star text-2xl text-gray-300 hover:text-yellow-500 transition-colors" title="Very Good">★</button>
+                                    <button type="button" onclick="setRating(5)" onmouseover="previewRating(5)" onmouseout="resetRatingPreview()" class="rating-star text-2xl text-gray-300 hover:text-yellow-500 transition-colors" title="Excellent">★</button>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Amount Spent (₹)</label>
+                                <input type="number" id="memorySpent" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-transparent" placeholder="0" min="0">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Tags (comma separated)</label>
+                                <input type="text" id="memoryTags" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-transparent" placeholder="#fun, #food, #adventure">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Describe Your Experience *</label>
+                                <textarea id="memoryDescription" rows="4" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-transparent" placeholder="Share your amazing experience..." required></textarea>
+                            </div>
+                            
+                            <!-- Photo Upload Card -->
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">
+                                    <i class="fas fa-camera mr-2 text-purple-600"></i>Upload Photos
+                                </label>
+                                <div class="bg-gradient-to-br from-purple-50 to-pink-50 border-2 border-dashed border-purple-300 rounded-xl p-6 text-center hover:border-purple-400 transition-all duration-300 cursor-pointer photo-upload-area" onclick="document.getElementById('photoUpload').click()" ondrop="handleDrop(event)" ondragover="handleDragOver(event)" ondragenter="handleDragEnter(event)" ondragleave="handleDragLeave(event)">
+                                    <div class="mb-4">
+                                        <i class="fas fa-cloud-upload-alt text-4xl text-purple-400 mb-3"></i>
+                                        <h4 class="text-lg font-semibold text-gray-700 mb-2">Add Your Travel Photos</h4>
+                                        <p class="text-sm text-gray-500 mb-2">Drag & drop your photos here or click to browse</p>
+                                        <p class="text-xs text-gray-400">Supports JPG, PNG, GIF up to 10MB each</p>
+                                    </div>
+                                    <input type="file" id="photoUpload" multiple accept="image/*" class="hidden" onchange="handlePhotoUpload(event)">
+                                    <div class="flex items-center justify-center space-x-4 text-sm text-purple-600">
+                                        <span class="flex items-center">
+                                            <i class="fas fa-images mr-1"></i>
+                                            Multiple Photos
+                                        </span>
+                                        <span class="flex items-center">
+                                            <i class="fas fa-mobile-alt mr-1"></i>
+                                            From Device
+                                        </span>
+                                        <span class="flex items-center">
+                                            <i class="fas fa-shield-alt mr-1"></i>
+                                            Secure Upload
+                                        </span>
+                                    </div>
+                                </div>
+                                
+                                <!-- Photo Preview Area -->
+                                <div id="photoPreviewArea" class="mt-4 hidden">
+                                    <div class="flex items-center justify-between mb-3">
+                                        <h5 class="font-medium text-gray-700">
+                                            <i class="fas fa-eye mr-2 text-purple-600"></i>Preview Photos
+                                        </h5>
+                                        <button type="button" onclick="clearAllPhotos()" class="text-sm text-red-500 hover:text-red-700 transition-colors">
+                                            <i class="fas fa-trash mr-1"></i>Clear All
+                                        </button>
+                                    </div>
+                                    <div id="photoPreviewGrid" class="grid grid-cols-2 md:grid-cols-3 gap-3 max-h-48 overflow-y-auto custom-scrollbar">
+                                        <!-- Photo previews will be added here -->
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex space-x-3 mt-6">
+                            <button type="button" onclick="closeModal()" class="flex-1 px-4 py-3 border border-gray-300 text-gray-700 rounded-xl hover:bg-gray-50 transition-colors">Cancel</button>
+                            <button type="submit" class="flex-1 px-4 py-3 bg-gradient-to-r from-purple-500 to-pink-600 text-white rounded-xl hover:shadow-lg transition-all">Add Memory</button>
+                        </div>
+                    </form>
+                </div>
+            `;
+            document.body.appendChild(modal);
+            
+            // Set current date as default
+            const now = new Date();
+            now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+            document.getElementById('memoryDate').value = now.toISOString().slice(0, 16);
+            
+            // Animate modal in
+            setTimeout(() => {
+                const modalContent = modal.querySelector('div');
+                modalContent.style.transform = 'scale(1)';
+                modalContent.style.opacity = '1';
+                
+                // Set default rating after modal is visible
+                setTimeout(() => {
+                    setRating(5);
+                }, 100);
+            }, 10);
+        }
+
+        function submitNewMemory(event) {
+            event.preventDefault();
+            const title = document.getElementById('memoryTitle').value;
+            const location = document.getElementById('memoryLocation').value;
+            const description = document.getElementById('memoryDescription').value;
+            const dateValue = document.getElementById('memoryDate').value;
+            const spent = document.getElementById('memorySpent').value || 0;
+            const tagsInput = document.getElementById('memoryTags').value;
+            const rating = window.currentRating || 5;
+            
+            // Process date
+            const date = dateValue ? new Date(dateValue).toLocaleString() : 'Just now';
+            
+            // Process tags
+            const tags = tagsInput.split(',').map(tag => tag.trim()).filter(tag => tag).map(tag => tag.startsWith('#') ? tag : '#' + tag);
+            
+            // Create new memory object
+            const newMemory = {
+                id: diaryData.memories.length + 1,
+                title: title,
+                location: location || 'Unknown Location',
+                date: date,
+                description: description,
+                rating: rating,
+                photos: uploadedPhotos.length || Math.floor(Math.random() * 20) + 5, // Use uploaded photo count or random
+                uploadedPhotos: uploadedPhotos, // Store uploaded photos
+                spent: parseInt(spent),
+                tags: tags
+            };
+            
+            // Add to data
+            diaryData.memories.unshift(newMemory);
+            diaryData.stats.memoriesCreated++;
+            
+            // Refresh timeline
+            refreshTimeline();
+            
+            // Show success message
+            showNotification('✨ Memory added successfully! Your journey continues...', 'success');
+            closeModal();
+            
+            // Update stats
+            updateStats();
+        }
+
+        function setRating(stars) {
+            window.currentRating = stars;
+            updateStarDisplay(stars);
+            
+            // Add selection animation
+            const modal = document.querySelector('.fixed.inset-0');
+            if (modal) {
+                const selectedStar = modal.querySelectorAll('.rating-star')[stars - 1];
+                if (selectedStar) {
+                    selectedStar.classList.add('selected');
+                    setTimeout(() => selectedStar.classList.remove('selected'), 300);
+                }
+                
+                // Show feedback message with rating description
+                const ratingTexts = ['', 'Poor', 'Fair', 'Good', 'Very Good', 'Excellent'];
+                showNotification(`⭐ Rated ${stars} star${stars > 1 ? 's' : ''} - ${ratingTexts[stars]}!`, 'success');
+            }
+        }
+
+        function previewRating(stars) {
+            if (window.currentRating === undefined) {
+                updateStarDisplay(stars, true);
+            }
+        }
+
+        function resetRatingPreview() {
+            if (window.currentRating !== undefined) {
+                updateStarDisplay(window.currentRating);
+            } else {
+                updateStarDisplay(0);
+            }
+        }
+
+        function updateStarDisplay(stars, isPreview = false) {
+            const modal = document.querySelector('.fixed.inset-0');
+            if (modal) {
+                const starElements = modal.querySelectorAll('.rating-star');
+                starElements.forEach((star, index) => {
+                    if (index < stars) {
+                        star.style.color = '#fbbf24';
+                        star.classList.add('text-yellow-500');
+                        star.classList.remove('text-gray-300');
+                        if (isPreview) {
+                            star.style.opacity = '0.7';
+                        } else {
+                            star.style.opacity = '1';
+                        }
+                    } else {
+                        star.style.color = '#d1d5db';
+                        star.classList.add('text-gray-300');
+                        star.classList.remove('text-yellow-500');
+                        star.style.opacity = '1';
+                    }
+                });
+            }
+        }
+
+        function closeModal() {
+            const modal = document.querySelector('.fixed.inset-0');
+            if (modal) {
+                const modalContent = modal.querySelector('div');
+                modalContent.style.transform = 'scale(0.95)';
+                modalContent.style.opacity = '0';
+                setTimeout(() => {
+                    modal.remove();
+                    // Reset uploaded photos and rating when modal closes
+                    uploadedPhotos = [];
+                    window.currentRating = undefined;
+                }, 300);
+            }
+        }
+
+        function refreshTimeline() {
+            const timelineContainer = document.querySelector('.timeline-line');
+            if (!timelineContainer) return;
+            
+            const colors = ['orange', 'blue', 'green', 'purple', 'pink', 'indigo'];
+            
+            timelineContainer.innerHTML = diaryData.memories.map((memory, index) => {
+                const color = colors[index % colors.length];
+                return `
+                    <div class="memory-entry diary-card rounded-2xl p-6 ml-12 border border-white/20 shadow-xl">
+                        <div class="absolute -left-12 top-6">
+                            <div class="w-12 h-12 bg-gradient-to-r from-${color}-500 to-${color}-600 rounded-full flex items-center justify-center text-white font-bold text-lg shadow-lg border-4 border-white">
+                                ${memory.id}
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-start justify-between mb-4">
+                            <div>
+                                <h4 class="text-xl font-bold text-gray-900 mb-2">${memory.title}</h4>
+                                <p class="text-sm text-${color}-600 font-medium bg-${color}-50 px-3 py-1 rounded-full inline-block">
+                                    <i class="fas fa-clock mr-1"></i>${memory.date}
+                                </p>
+                            </div>
+                            <button onclick="editMemory(${memory.id})" class="text-gray-400 hover:text-${color}-600 transition-colors" title="Edit memory">
+                                <i class="fas fa-edit text-lg"></i>
+                            </button>
+                        </div>
+                        
+                        <p class="text-gray-700 mb-4 leading-relaxed">${memory.description}</p>
+                        
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
+                            <div class="flex items-center p-3 bg-${color}-50 rounded-xl">
+                                <i class="fas fa-map-marker-alt text-${color}-600 mr-2"></i>
+                                <div>
+                                    <p class="text-xs text-gray-500">Location</p>
+                                    <p class="font-medium text-gray-900">${memory.location}</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center p-3 bg-blue-50 rounded-xl">
+                                <i class="fas fa-camera text-blue-600 mr-2"></i>
+                                <div>
+                                    <p class="text-xs text-gray-500">Photos</p>
+                                    <p class="font-medium text-gray-900">${memory.photos} photos</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center p-3 bg-yellow-50 rounded-xl">
+                                <i class="fas fa-star text-yellow-600 mr-2"></i>
+                                <div>
+                                    <p class="text-xs text-gray-500">Rating</p>
+                                    <p class="text-yellow-500 font-bold">${'★'.repeat(memory.rating)}</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center p-3 bg-green-50 rounded-xl">
+                                <i class="fas fa-rupee-sign text-green-600 mr-2"></i>
+                                <div>
+                                    <p class="text-xs text-gray-500">Spent</p>
+                                    <p class="font-medium text-gray-900">₹${memory.spent.toLocaleString()}</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="flex flex-wrap gap-2">
+                            ${memory.tags.map(tag => `<span class="px-3 py-1 bg-${color}-100 text-${color}-800 rounded-full text-sm font-medium">${tag}</span>`).join('')}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            let bgColor = 'bg-blue-500';
+            if (type === 'success') bgColor = 'bg-green-500';
+            if (type === 'error') bgColor = 'bg-red-500';
+            if (type === 'warning') bgColor = 'bg-yellow-500';
+            
+            notification.className = `fixed top-4 right-4 ${bgColor} text-white px-6 py-3 rounded-xl shadow-lg z-50 transform translate-x-full transition-transform`;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => notification.style.transform = 'translateX(0)', 10);
+            setTimeout(() => {
+                notification.style.transform = 'translateX(full)';
+                setTimeout(() => notification.remove(), 300);
+            }, 3000);
+        }
+
+        function exportDiary() {
+            const format = confirm('📄 Export as PDF? (OK for PDF, Cancel for digital sharing format)');
+            if (format) {
+                showNotification('📑 Your Mumbai Adventure diary is being exported as PDF!', 'success');
+                // Simulate download
+                setTimeout(() => {
+                    const link = document.createElement('a');
+                    link.href = '#';
+                    link.download = 'Mumbai-Adventure-Diary.pdf';
+                    showNotification('📥 Download started!', 'success');
+                }, 2000);
+            } else {
+                showNotification('🔗 Your diary is being prepared for digital sharing!', 'success');
+            }
+        }
+
+        function editMemory(id) {
+            showNotification(`✏️ Edit mode activated for memory ${id}`, 'info');
+        }
+
+        function toggleView(viewType) {
+            showNotification(`📋 Switched to ${viewType} view`, 'info');
+        }
+
+        // Photo Upload Functions
+        let uploadedPhotos = [];
+
+        function handlePhotoUpload(event) {
+            const files = Array.from(event.target.files);
+            const maxSize = 10 * 1024 * 1024; // 10MB
+            const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif'];
+            
+            files.forEach(file => {
+                // Validate file size
+                if (file.size > maxSize) {
+                    showNotification(`⚠️ ${file.name} is too large. Max size is 10MB.`, 'error');
+                    return;
+                }
+                
+                // Validate file type
+                if (!allowedTypes.includes(file.type)) {
+                    showNotification(`⚠️ ${file.name} is not a supported image format.`, 'error');
+                    return;
+                }
+                
+                // Create file reader
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const photoData = {
+                        id: Date.now() + Math.random(),
+                        file: file,
+                        name: file.name,
+                        size: file.size,
+                        preview: e.target.result,
+                        type: file.type
+                    };
+                    
+                    uploadedPhotos.push(photoData);
+                    addPhotoPreview(photoData);
+                    showPhotoPreviewArea();
+                };
+                reader.readAsDataURL(file);
+            });
+            
+            showNotification(`📸 ${files.length} photo(s) uploaded successfully!`, 'success');
+        }
+
+        function addPhotoPreview(photoData) {
+            const previewGrid = document.getElementById('photoPreviewGrid');
+            const previewDiv = document.createElement('div');
+            previewDiv.className = 'relative group';
+            previewDiv.innerHTML = `
+                <div class="relative overflow-hidden rounded-lg shadow-md hover:shadow-lg transition-all duration-300">
+                    <img src="${photoData.preview}" alt="${photoData.name}" class="w-full h-24 object-cover transform group-hover:scale-110 transition-transform duration-300">
+                    <div class="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-30 transition-all duration-300 flex items-center justify-center">
+                        <button onclick="removePhoto('${photoData.id}')" class="opacity-0 group-hover:opacity-100 bg-red-500 text-white rounded-full w-8 h-8 flex items-center justify-center transition-all duration-300 hover:bg-red-600">
+                            <i class="fas fa-times text-sm"></i>
+                        </button>
+                    </div>
+                    <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/60 to-transparent p-2">
+                        <p class="text-white text-xs truncate">${photoData.name}</p>
+                        <p class="text-white text-xs opacity-75">${formatFileSize(photoData.size)}</p>
+                    </div>
+                </div>
+            `;
+            previewGrid.appendChild(previewDiv);
+        }
+
+        function showPhotoPreviewArea() {
+            const previewArea = document.getElementById('photoPreviewArea');
+            previewArea.classList.remove('hidden');
+        }
+
+        function removePhoto(photoId) {
+            uploadedPhotos = uploadedPhotos.filter(photo => photo.id != photoId);
+            refreshPhotoPreview();
+            showNotification('�️ Photo removed successfully!', 'info');
+        }
+
+        function clearAllPhotos() {
+            if (uploadedPhotos.length === 0) return;
+            
+            if (confirm('Are you sure you want to remove all uploaded photos?')) {
+                uploadedPhotos = [];
+                const previewArea = document.getElementById('photoPreviewArea');
+                previewArea.classList.add('hidden');
+                document.getElementById('photoPreviewGrid').innerHTML = '';
+                document.getElementById('photoUpload').value = '';
+                showNotification('🗑️ All photos cleared!', 'info');
+            }
+        }
+
+        function refreshPhotoPreview() {
+            const previewGrid = document.getElementById('photoPreviewGrid');
+            previewGrid.innerHTML = '';
+            
+            if (uploadedPhotos.length === 0) {
+                document.getElementById('photoPreviewArea').classList.add('hidden');
+                return;
+            }
+            
+            uploadedPhotos.forEach(photo => {
+                addPhotoPreview(photo);
+            });
+        }
+
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+
+        function uploadPhoto() {
+            document.getElementById('photoUpload').click();
+        }
+
+        // Drag and Drop Functions
+        function handleDragOver(event) {
+            event.preventDefault();
+            event.stopPropagation();
+        }
+
+        function handleDragEnter(event) {
+            event.preventDefault();
+            event.stopPropagation();
+            event.target.closest('.photo-upload-area').classList.add('border-purple-500', 'bg-purple-100');
+        }
+
+        function handleDragLeave(event) {
+            event.preventDefault();
+            event.stopPropagation();
+            event.target.closest('.photo-upload-area').classList.remove('border-purple-500', 'bg-purple-100');
+        }
+
+        function handleDrop(event) {
+            event.preventDefault();
+            event.stopPropagation();
+            
+            const uploadArea = event.target.closest('.photo-upload-area');
+            uploadArea.classList.remove('border-purple-500', 'bg-purple-100');
+            
+            const files = Array.from(event.dataTransfer.files);
+            const imageFiles = files.filter(file => file.type.startsWith('image/'));
+            
+            if (imageFiles.length > 0) {
+                // Simulate file input event
+                const fakeEvent = {
+                    target: {
+                        files: imageFiles
+                    }
+                };
+                handlePhotoUpload(fakeEvent);
+            } else {
+                showNotification('⚠️ Please drop only image files.', 'warning');
+            }
+        }
+
+        function galleryView(viewType) {
+            showNotification(`🖼️ Gallery switched to ${viewType} view`, 'info');
+        }
+
+        function likePhoto(photoId) {
+            showNotification(`❤️ Photo ${photoId} liked!`, 'success');
+        }
+
+        function sharePhoto(photoId) {
+            showNotification(`📤 Photo ${photoId} shared!`, 'success');
+        }
+
+        function loadMorePhotos() {
+            showNotification('📸 Loading more memories...', 'info');
+        }
+
+        function openTrip(tripId) {
+            showNotification(`🗺️ Opening ${tripId} trip details...`, 'info');
+        }
+
+        function scrollToAddMemory() {
+            const addMemorySection = document.getElementById('add-memory-section');
+            if (addMemorySection) {
+                addMemorySection.scrollIntoView({ 
+                    behavior: 'smooth', 
+                    block: 'center'
+                });
+                showNotification('🚀 Ready to capture your new adventure!', 'success');
+                
+                // Add a subtle highlight animation to the Add Memory button
+                setTimeout(() => {
+                    const addMemoryBtn = addMemorySection.querySelector('.floating-button');
+                    if (addMemoryBtn) {
+                        addMemoryBtn.style.animation = 'pulse 2s infinite';
+                        setTimeout(() => {
+                            addMemoryBtn.style.animation = '';
+                        }, 4000);
+                    }
+                }, 800);
+            }
+        }
+
+        function viewAllTrips() {
+            showNotification('🌍 Loading all your travel chronicles...', 'info');
+        }
+
+        // Add smooth scrolling to all internal links
+        document.addEventListener('DOMContentLoaded', function() {
+            // Add loading animation
+            setTimeout(() => {
+                document.body.style.opacity = '1';
+            }, 100);
+        });
+    </script>
+</body>
+</html>

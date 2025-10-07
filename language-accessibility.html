@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Language & Accessibility - TravelEase</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-gradient-to-br from-green-50 to-blue-100 min-h-screen">
+    <!-- Header -->
+    <header class="bg-white shadow-sm border-b">
+        <div class="container mx-auto px-4 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-blue-600 rounded-xl flex items-center justify-center">
+                        <i class="fas fa-plane text-white text-lg"></i>
+                    </div>
+                    <h1 class="text-2xl font-bold text-gray-900">TravelEase</h1>
+                </div>
+                <nav class="flex items-center space-x-6">
+                    <a href="index.html.html" class="text-gray-600 hover:text-blue-600 transition-colors">Home</a>
+                    <a href="features-clean.html" class="text-gray-600 hover:text-blue-600 transition-colors">Features</a>
+                    <a href="profile.html" class="text-gray-600 hover:text-blue-600 transition-colors">Profile</a>
+                    <a href="contact.html" class="text-gray-600 hover:text-blue-600 transition-colors">Contact</a>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-4 py-8">
+        <!-- Feature Header -->
+        <div class="text-center mb-8">
+            <div class="w-20 h-20 bg-green-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                <i class="fas fa-universal-access text-green-600 text-3xl"></i>
+            </div>
+            <h1 class="text-4xl font-bold text-gray-900 mb-2">Language & Accessibility</h1>
+            <p class="text-xl text-gray-600">Breaking language barriers and ensuring accessibility for all travelers</p>
+        </div>
+
+        <div class="max-w-6xl mx-auto">
+            <!-- Language Translation -->
+            <div class="bg-white rounded-2xl shadow-lg p-6 mb-8">
+                <h2 class="text-2xl font-bold text-gray-900 mb-6 flex items-center">
+                    <i class="fas fa-language text-blue-600 mr-3"></i>
+                    Real-Time Translation
+                </h2>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <!-- Text Translation -->
+                    <div class="space-y-4">
+                        <h3 class="text-lg font-semibold text-gray-800">Text Translation</h3>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">From Language</label>
+                                <select id="fromLang" class="w-full p-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                    <option value="en">English</option>
+                                    <option value="hi">Hindi</option>
+                                    <option value="mr">Marathi</option>
+                                    <option value="ta">Tamil</option>
+                                    <option value="te">Telugu</option>
+                                    <option value="bn">Bengali</option>
+                                    <option value="gu">Gujarati</option>
+                                    <option value="kn">Kannada</option>
+                                    <option value="ml">Malayalam</option>
+                                    <option value="or">Odia</option>
+                                    <option value="pa">Punjabi</option>
+                                    <option value="as">Assamese</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">To Language</label>
+                                <select id="toLang" class="w-full p-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                    <option value="hi">Hindi</option>
+                                    <option value="en">English</option>
+                                    <option value="mr">Marathi</option>
+                                    <option value="ta">Tamil</option>
+                                    <option value="te">Telugu</option>
+                                    <option value="bn">Bengali</option>
+                                    <option value="gu">Gujarati</option>
+                                    <option value="kn">Kannada</option>
+                                    <option value="ml">Malayalam</option>
+                                    <option value="or">Odia</option>
+                                    <option value="pa">Punjabi</option>
+                                    <option value="as">Assamese</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Enter Text</label>
+                                <textarea id="inputText" placeholder="Type or paste text to translate..." 
+                                    class="w-full p-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent h-32 resize-none"></textarea>
+                            </div>
+                            <button onclick="translateText()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-6 rounded-xl transition-colors">
+                                <i class="fas fa-exchange-alt mr-2"></i>Translate
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Translation Result -->
+                    <div class="space-y-4">
+                        <h3 class="text-lg font-semibold text-gray-800">Translation Result</h3>
+                        <div class="bg-gray-50 rounded-xl p-4 min-h-[200px] border-2 border-dashed border-gray-300">
+                            <div id="translationResult" class="text-gray-500 text-center mt-16">
+                                Translation will appear here...
+                            </div>
+                        </div>
+                        <div class="flex gap-3">
+                            <button onclick="speakTranslation()" class="flex-1 bg-green-600 hover:bg-green-700 text-white font-semibold py-3 px-4 rounded-xl transition-colors">
+                                <i class="fas fa-volume-up mr-2"></i>Speak
+                            </button>
+                            <button onclick="copyTranslation()" class="flex-1 bg-purple-600 hover:bg-purple-700 text-white font-semibold py-3 px-4 rounded-xl transition-colors">
+                                <i class="fas fa-copy mr-2"></i>Copy
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Voice Translation -->
+            <div class="bg-white rounded-2xl shadow-lg p-6 mb-8">
+                <h2 class="text-2xl font-bold text-gray-900 mb-6 flex items-center">
+                    <i class="fas fa-microphone text-red-600 mr-3"></i>
+                    Voice Translation
+                </h2>
+                
+                <div class="text-center">
+                    <div class="mb-6">
+                        <div id="voiceStatus" class="text-lg text-gray-600 mb-4">Ready to listen...</div>
+                        <button id="voiceBtn" onclick="toggleVoiceRecording()" 
+                            class="w-32 h-32 bg-red-600 hover:bg-red-700 text-white rounded-full text-4xl transition-all duration-300 shadow-lg hover:shadow-xl">
+                            <i class="fas fa-microphone"></i>
+                        </button>
+                    </div>
+                    <div class="bg-gray-50 rounded-xl p-4 mb-4">
+                        <div id="voiceText" class="text-gray-500">
+                            Recognized speech will appear here...
+                        </div>
+                    </div>
+                    <div class="bg-blue-50 rounded-xl p-4">
+                        <div id="voiceTranslation" class="text-blue-800 font-medium">
+                            Voice translation will appear here...
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Common Phrases -->
+            <div class="bg-white rounded-2xl shadow-lg p-6 mb-8">
+                <h2 class="text-2xl font-bold text-gray-900 mb-6 flex items-center">
+                    <i class="fas fa-comments text-orange-600 mr-3"></i>
+                    Common Travel Phrases
+                </h2>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <div class="p-4 border border-gray-200 rounded-xl hover:bg-orange-50 transition-colors cursor-pointer" onclick="translatePhrase('Hello, how are you?')">
+                        <div class="font-semibold text-gray-900">Hello, how are you?</div>
+                        <div class="text-sm text-gray-600 mt-1">नमस्ते, आप कैसे हैं?</div>
+                        <button class="mt-2 text-orange-600 hover:text-orange-700">
+                            <i class="fas fa-volume-up"></i>
+                        </button>
+                    </div>
+                    
+                    <div class="p-4 border border-gray-200 rounded-xl hover:bg-orange-50 transition-colors cursor-pointer" onclick="translatePhrase('Where is the bathroom?')">
+                        <div class="font-semibold text-gray-900">Where is the bathroom?</div>
+                        <div class="text-sm text-gray-600 mt-1">बाथरूम कहाँ है?</div>
+                        <button class="mt-2 text-orange-600 hover:text-orange-700">
+                            <i class="fas fa-volume-up"></i>
+                        </button>
+                    </div>
+                    
+                    <div class="p-4 border border-gray-200 rounded-xl hover:bg-orange-50 transition-colors cursor-pointer" onclick="translatePhrase('How much does this cost?')">
+                        <div class="font-semibold text-gray-900">How much does this cost?</div>
+                        <div class="text-sm text-gray-600 mt-1">इसकी कीमत कितनी है?</div>
+                        <button class="mt-2 text-orange-600 hover:text-orange-700">
+                            <i class="fas fa-volume-up"></i>
+                        </button>
+                    </div>
+                    
+                    <div class="p-4 border border-gray-200 rounded-xl hover:bg-orange-50 transition-colors cursor-pointer" onclick="translatePhrase('Can you help me?')">
+                        <div class="font-semibold text-gray-900">Can you help me?</div>
+                        <div class="text-sm text-gray-600 mt-1">क्या आप मेरी मदद कर सकते हैं?</div>
+                        <button class="mt-2 text-orange-600 hover:text-orange-700">
+                            <i class="fas fa-volume-up"></i>
+                        </button>
+                    </div>
+                    
+                    <div class="p-4 border border-gray-200 rounded-xl hover:bg-orange-50 transition-colors cursor-pointer" onclick="translatePhrase('I need directions')">
+                        <div class="font-semibold text-gray-900">I need directions</div>
+                        <div class="text-sm text-gray-600 mt-1">मुझे दिशा चाहिए</div>
+                        <button class="mt-2 text-orange-600 hover:text-orange-700">
+                            <i class="fas fa-volume-up"></i>
+                        </button>
+                    </div>
+                    
+                    <div class="p-4 border border-gray-200 rounded-xl hover:bg-orange-50 transition-colors cursor-pointer" onclick="translatePhrase('Thank you very much')">
+                        <div class="font-semibold text-gray-900">Thank you very much</div>
+                        <div class="text-sm text-gray-600 mt-1">बहुत धन्यवाद</div>
+                        <button class="mt-2 text-orange-600 hover:text-orange-700">
+                            <i class="fas fa-volume-up"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Accessibility Features -->
+            <div class="bg-white rounded-2xl shadow-lg p-6">
+                <h2 class="text-2xl font-bold text-gray-900 mb-6 flex items-center">
+                    <i class="fas fa-universal-access text-purple-600 mr-3"></i>
+                    Accessibility Features
+                </h2>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <!-- Visual Accessibility -->
+                    <div class="space-y-4">
+                        <h3 class="text-lg font-semibold text-gray-800 flex items-center">
+                            <i class="fas fa-eye text-blue-600 mr-2"></i>
+                            Visual Accessibility
+                        </h3>
+                        
+                        <div class="space-y-3">
+                            <div class="flex items-center justify-between p-3 bg-gray-50 rounded-xl">
+                                <span class="text-gray-700">High Contrast Mode</span>
+                                <label class="relative inline-flex items-center cursor-pointer">
+                                    <input type="checkbox" class="sr-only peer" onchange="toggleHighContrast()">
+                                    <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                                </label>
+                            </div>
+                            
+                            <div class="flex items-center justify-between p-3 bg-gray-50 rounded-xl">
+                                <span class="text-gray-700">Large Text Size</span>
+                                <label class="relative inline-flex items-center cursor-pointer">
+                                    <input type="checkbox" class="sr-only peer" onchange="toggleLargeText()">
+                                    <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                                </label>
+                            </div>
+                            
+                            <div class="flex items-center justify-between p-3 bg-gray-50 rounded-xl">
+                                <span class="text-gray-700">Screen Reader Support</span>
+                                <span class="text-green-600 font-semibold">
+                                    <i class="fas fa-check mr-1"></i>Active
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Audio Accessibility -->
+                    <div class="space-y-4">
+                        <h3 class="text-lg font-semibold text-gray-800 flex items-center">
+                            <i class="fas fa-deaf text-green-600 mr-2"></i>
+                            Audio Accessibility
+                        </h3>
+                        
+                        <div class="space-y-3">
+                            <div class="flex items-center justify-between p-3 bg-gray-50 rounded-xl">
+                                <span class="text-gray-700">Text-to-Speech</span>
+                                <label class="relative inline-flex items-center cursor-pointer">
+                                    <input type="checkbox" class="sr-only peer" checked onchange="toggleTextToSpeech()">
+                                    <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-green-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-green-600"></div>
+                                </label>
+                            </div>
+                            
+                            <div class="flex items-center justify-between p-3 bg-gray-50 rounded-xl">
+                                <span class="text-gray-700">Visual Notifications</span>
+                                <label class="relative inline-flex items-center cursor-pointer">
+                                    <input type="checkbox" class="sr-only peer" onchange="toggleVisualNotifications()">
+                                    <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-green-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-green-600"></div>
+                                </label>
+                            </div>
+                            
+                            <div class="flex items-center justify-between p-3 bg-gray-50 rounded-xl">
+                                <span class="text-gray-700">Haptic Feedback</span>
+                                <label class="relative inline-flex items-center cursor-pointer">
+                                    <input type="checkbox" class="sr-only peer" checked onchange="toggleHapticFeedback()">
+                                    <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-green-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-green-600"></div>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        let isRecording = false;
+        let recognition;
+
+        // Translation functionality
+        const translations = {
+            'Hello, how are you?': {
+                'hi': 'नमस्ते, आप कैसे हैं?',
+                'mr': 'नमस्कार, तुम्ही कसे आहात?',
+                'ta': 'வணக்கம், நீங்கள் எப்படி இருக்கிறீர்கள்?',
+                'te': 'హలో, మీరు ఎలా ఉన్నారు?',
+                'bn': 'হ্যালো, আপনি কেমন আছেন?'
+            },
+            'Where is the bathroom?': {
+                'hi': 'बाथरूम कहाँ है?',
+                'mr': 'बाथरूम कुठे आहे?',
+                'ta': 'குளியலறை எங்கே?',
+                'te': 'బాత్రూమ్ ఎక్కడ ఉంది?',
+                'bn': 'বাথরুম কোথায়?'
+            },
+            'How much does this cost?': {
+                'hi': 'इसकी कीमत कितनी है?',
+                'mr': 'याची किंमत किती आहे?',
+                'ta': 'இதன் விலை என்ன?',
+                'te': 'దీని ధర ఎంత?',
+                'bn': 'এটার দাম কত?'
+            },
+            'Can you help me?': {
+                'hi': 'क्या आप मेरी मदद कर सकते हैं?',
+                'mr': 'तुम्ही माझी मदत करू शकता का?',
+                'ta': 'நீங்கள் எனக்கு உதவ முடியுமா?',
+                'te': 'మీరు నాకు సహాయం చేయగలరా?',
+                'bn': 'আপনি কি আমাকে সাহায্য করতে পারবেন?'
+            },
+            'I need directions': {
+                'hi': 'मुझे दिशा चाहिए',
+                'mr': 'मला दिशा हवी आहे',
+                'ta': 'எனக்கு திசைகள் தேவை',
+                'te': 'నాకు దిశలు అవసరం',
+                'bn': 'আমার দিক নির্দেশনা দরকার'
+            },
+            'Thank you very much': {
+                'hi': 'बहुत धन्यवाद',
+                'mr': 'खूप धन्यवाद',
+                'ta': 'மிக்க நன்றி',
+                'te': 'చాలా ధన్యవాదాలు',
+                'bn': 'অনেক ধন্যবাদ'
+            }
+        };
+
+        function translateText() {
+            const inputText = document.getElementById('inputText').value;
+            const fromLang = document.getElementById('fromLang').value;
+            const toLang = document.getElementById('toLang').value;
+            const resultDiv = document.getElementById('translationResult');
+
+            if (!inputText.trim()) {
+                alert('Please enter text to translate');
+                return;
+            }
+
+            // Show loading state
+            resultDiv.innerHTML = '<div class="text-center"><i class="fas fa-spinner fa-spin text-blue-600"></i> Translating...</div>';
+
+            // Simulate translation (in real app, this would call translation API)
+            setTimeout(() => {
+                let translatedText = inputText;
+                if (translations[inputText] && translations[inputText][toLang]) {
+                    translatedText = translations[inputText][toLang];
+                } else {
+                    // Mock translation for demo
+                    if (toLang === 'hi') {
+                        translatedText = `अनुवादित पाठ: ${inputText}`;
+                    } else if (toLang === 'mr') {
+                        translatedText = `भाषांतरित मजकूर: ${inputText}`;
+                    } else {
+                        translatedText = `Translated: ${inputText}`;
+                    }
+                }
+                
+                resultDiv.innerHTML = `<div class="text-lg text-gray-900 font-medium">${translatedText}</div>`;
+            }, 1000);
+        }
+
+        function speakTranslation() {
+            const translatedText = document.getElementById('translationResult').textContent;
+            if (translatedText && translatedText !== 'Translation will appear here...') {
+                const utterance = new SpeechSynthesisUtterance(translatedText);
+                speechSynthesis.speak(utterance);
+            } else {
+                alert('No translation to speak');
+            }
+        }
+
+        function copyTranslation() {
+            const translatedText = document.getElementById('translationResult').textContent;
+            if (translatedText && translatedText !== 'Translation will appear here...') {
+                navigator.clipboard.writeText(translatedText).then(() => {
+                    alert('Translation copied to clipboard!');
+                });
+            } else {
+                alert('No translation to copy');
+            }
+        }
+
+        function toggleVoiceRecording() {
+            const btn = document.getElementById('voiceBtn');
+            const status = document.getElementById('voiceStatus');
+            
+            if (!isRecording) {
+                // Start recording
+                isRecording = true;
+                btn.innerHTML = '<i class="fas fa-stop"></i>';
+                btn.classList.add('bg-red-700', 'animate-pulse');
+                status.textContent = 'Listening... Speak now!';
+                
+                // Simulate voice recognition
+                setTimeout(() => {
+                    document.getElementById('voiceText').textContent = 'Hello, where is the nearest restaurant?';
+                    document.getElementById('voiceTranslation').textContent = 'नमस्ते, निकटतम रेस्तराँ कहाँ है?';
+                }, 2000);
+                
+            } else {
+                // Stop recording
+                isRecording = false;
+                btn.innerHTML = '<i class="fas fa-microphone"></i>';
+                btn.classList.remove('bg-red-700', 'animate-pulse');
+                status.textContent = 'Ready to listen...';
+            }
+        }
+
+        function translatePhrase(phrase) {
+            document.getElementById('inputText').value = phrase;
+            translateText();
+        }
+
+        // Accessibility functions
+        function toggleHighContrast() {
+            document.body.classList.toggle('high-contrast');
+            // In a real app, this would apply high contrast styles
+            alert('High contrast mode toggled');
+        }
+
+        function toggleLargeText() {
+            document.body.classList.toggle('large-text');
+            // In a real app, this would increase font sizes
+            alert('Large text mode toggled');
+        }
+
+        function toggleTextToSpeech() {
+            alert('Text-to-speech toggled');
+        }
+
+        function toggleVisualNotifications() {
+            alert('Visual notifications toggled');
+        }
+
+        function toggleHapticFeedback() {
+            alert('Haptic feedback toggled');
+        }
+
+        // Initialize speech recognition if available
+        if ('webkitSpeechRecognition' in window) {
+            recognition = new webkitSpeechRecognition();
+            recognition.continuous = false;
+            recognition.interimResults = false;
+            recognition.lang = 'en-US';
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TravelEase AI Chat - Working Version</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: white;
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        .back-btn {
+            background: #4285f4;
+            color: white;
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: background 0.3s;
+        }
+
+        .back-btn:hover {
+            background: #3367d6;
+        }
+
+        .chat-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            max-width: 800px;
+            margin: 2rem auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .chat-header {
+            background: linear-gradient(135deg, #4285f4, #34a853);
+            color: white;
+            padding: 1.5rem;
+            text-align: center;
+        }
+
+        .chat-header h1 {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            font-size: 1.8rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 1rem;
+            height: 400px;
+            overflow-y: auto;
+            background: #f8f9fa;
+        }
+
+        .message {
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: flex-start;
+            gap: 0.5rem;
+        }
+
+        .message.user {
+            flex-direction: row-reverse;
+        }
+
+        .message-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .message.ai .message-avatar {
+            background: #4285f4;
+        }
+
+        .message.user .message-avatar {
+            background: #34a853;
+        }
+
+        .message-content {
+            max-width: 70%;
+            padding: 1rem;
+            border-radius: 18px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            white-space: pre-wrap;
+            line-height: 1.5;
+        }
+
+        .message.ai .message-content {
+            background: white;
+            color: #333;
+        }
+
+        .message.user .message-content {
+            background: #4285f4;
+            color: white;
+        }
+
+        .message-time {
+            font-size: 0.75rem;
+            opacity: 0.7;
+            margin-top: 0.25rem;
+        }
+
+        .chat-input {
+            padding: 1rem;
+            background: white;
+            border-top: 1px solid #e0e0e0;
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .input-field {
+            flex: 1;
+            padding: 1rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 25px;
+            outline: none;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        .input-field:focus {
+            border-color: #4285f4;
+        }
+
+        .send-btn {
+            background: #4285f4;
+            color: white;
+            border: none;
+            padding: 1rem;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: background 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 50px;
+            height: 50px;
+        }
+
+        .send-btn:hover {
+            background: #3367d6;
+        }
+
+        .send-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .status {
+            padding: 0.5rem 1rem;
+            background: #e8f5e8;
+            color: #2e7d32;
+            border-left: 4px solid #4caf50;
+            margin: 1rem;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .typing {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #666;
+            font-style: italic;
+            padding: 0.5rem 1rem;
+        }
+
+        .typing-dots {
+            display: flex;
+            gap: 0.25rem;
+        }
+
+        .typing-dot {
+            width: 6px;
+            height: 6px;
+            background: #4285f4;
+            border-radius: 50%;
+            animation: typing 1.4s infinite;
+        }
+
+        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes typing {
+            0%, 60%, 100% { opacity: 0.3; }
+            30% { opacity: 1; }
+        }
+
+        @media (max-width: 768px) {
+            .chat-container {
+                margin: 1rem;
+                height: calc(100vh - 2rem);
+            }
+            
+            .header {
+                padding: 1rem;
+            }
+            
+            .message-content {
+                max-width: 85%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="logo">
+            <i class="fas fa-plane"></i>
+            TravelEase AI
+        </div>
+        <a href="index.html.html" class="back-btn">
+            <i class="fas fa-arrow-left"></i>
+            Back to Home
+        </a>
+    </div>
+
+    <div class="chat-container">
+        <div class="chat-header">
+            <h1>
+                <i class="fas fa-robot"></i>
+                AI Chat Assistant
+            </h1>
+            <p>Get instant travel advice, recommendations, and assistance from our AI-powered travel companion</p>
+        </div>
+
+        <div class="status">
+            ✅ AI Assistant is ready! No server required - everything works locally.
+        </div>
+
+        <div class="chat-messages" id="chatMessages">
+            <div class="message ai">
+                <div class="message-avatar">AI</div>
+                <div>
+                    <div class="message-content">Hello! I'm your AI travel assistant. How can I help you plan your trip? ✈️
+
+I can help with:
+• Trip planning & itineraries
+• Hotel recommendations  
+• Transportation options
+• Budget planning
+• Local attractions & activities
+• Travel tips & advice
+
+What destination are you thinking about?</div>
+                    <div class="message-time" id="initialTime"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="chat-input">
+            <input 
+                type="text" 
+                class="input-field" 
+                id="messageInput" 
+                placeholder="Ask me anything about travel... (e.g., 'Plan a 5-day trip to Paris')"
+                maxlength="500"
+            >
+            <button class="send-btn" id="sendBtn">
+                <i class="fas fa-paper-plane"></i>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        class TravelEaseChat {
+            constructor() {
+                this.chatMessages = document.getElementById('chatMessages');
+                this.messageInput = document.getElementById('messageInput');
+                this.sendBtn = document.getElementById('sendBtn');
+                
+                this.setupEventListeners();
+                this.setInitialTime();
+            }
+            
+            setupEventListeners() {
+                this.sendBtn.addEventListener('click', () => this.sendMessage());
+                this.messageInput.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') {
+                        this.sendMessage();
+                    }
+                });
+            }
+            
+            setInitialTime() {
+                const initialTime = document.getElementById('initialTime');
+                initialTime.textContent = new Date().toLocaleTimeString('en-US', {
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+            }
+            
+            async sendMessage() {
+                const message = this.messageInput.value.trim();
+                if (!message) return;
+                
+                // Add user message
+                this.addMessage(message, 'user');
+                this.messageInput.value = '';
+                this.sendBtn.disabled = true;
+                
+                // Show typing indicator
+                this.showTyping();
+                
+                // Simulate AI processing delay
+                setTimeout(() => {
+                    this.hideTyping();
+                    const response = this.generateAIResponse(message);
+                    this.addMessage(response, 'ai');
+                    this.sendBtn.disabled = false;
+                }, 1500);
+            }
+            
+            addMessage(content, sender) {
+                const messageDiv = document.createElement('div');
+                messageDiv.className = `message ${sender}`;
+                
+                const currentTime = new Date().toLocaleTimeString('en-US', {
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+                
+                messageDiv.innerHTML = `
+                    <div class="message-avatar">${sender === 'ai' ? 'AI' : 'You'}</div>
+                    <div>
+                        <div class="message-content">${content}</div>
+                        <div class="message-time">${currentTime}</div>
+                    </div>
+                `;
+                
+                this.chatMessages.appendChild(messageDiv);
+                this.chatMessages.scrollTop = this.chatMessages.scrollHeight;
+            }
+            
+            showTyping() {
+                const typingDiv = document.createElement('div');
+                typingDiv.className = 'typing';
+                typingDiv.id = 'typingIndicator';
+                typingDiv.innerHTML = `
+                    <div class="message-avatar">AI</div>
+                    <div style="display: flex; align-items: center; gap: 0.5rem;">
+                        AI is typing
+                        <div class="typing-dots">
+                            <div class="typing-dot"></div>
+                            <div class="typing-dot"></div>
+                            <div class="typing-dot"></div>
+                        </div>
+                    </div>
+                `;
+                
+                this.chatMessages.appendChild(typingDiv);
+                this.chatMessages.scrollTop = this.chatMessages.scrollHeight;
+            }
+            
+            hideTyping() {
+                const typingIndicator = document.getElementById('typingIndicator');
+                if (typingIndicator) {
+                    typingIndicator.remove();
+                }
+            }
+            
+            generateAIResponse(message) {
+                const msg = message.toLowerCase();
+                
+                // Specific responses for different queries
+                if (msg.includes('goa') && msg.includes('vijayawada')) {
+                    return `🏖️ **Vijayawada to Goa Trip Plan (3 days, ₹15,000)**
+
+**Transportation Options:**
+• ✈️ Flight: ₹8,000-10,000 (1.5 hours) - Fastest option
+• 🚂 Train: ₹3,000-4,000 (14-16 hours) - Scenic journey
+• 🚌 Bus: ₹2,000-3,000 (12-14 hours) - Most economical
+
+**Recommended Itinerary:**
+
+**Day 1: Arrival & Beach Vibes**
+• Check into budget hotel (₹1,500/night)
+• Calangute Beach for sunset 🌅
+• Fresh seafood dinner at beach shack
+
+**Day 2: Adventure & Culture**
+• Baga Beach water sports (₹1,500) 🏄‍♂️
+• Old Goa churches tour (free entry)
+• Anjuna flea market shopping
+
+**Day 3: Nature's Beauty**
+• Dudhsagar Falls day trip (₹2,500) 💦
+• Departure preparations
+
+**Budget Breakdown:**
+• Transport: ₹4,000
+• Accommodation: ₹4,500 (3 nights)
+• Food & Drinks: ₹3,000
+• Activities: ₹2,500
+• Miscellaneous: ₹1,000
+
+**Pro Tips:**
+• Book train tickets in advance for better prices
+• Try local Goan fish curry and rice
+• Rent a scooter for easy local transport (₹300/day)
+
+Perfect solo adventure awaits! 🌴🌊`;
+                }
+                
+                if (msg.includes('paris')) {
+                    return `🗼 **Paris Travel Guide**
+
+**Best Time to Visit:** April-June, September-October
+
+**Must-Visit Attractions:**
+• Eiffel Tower & Seine River cruise 🛥️
+• Louvre Museum (book online!) 🎨
+• Montmartre & Sacré-Cœur ⛪
+• Champs-Élysées shopping district 🛍️
+• Notre-Dame Cathedral (exterior)
+
+**Food Experiences:**
+• Fresh croissants & café au lait ☕
+• Macarons from Ladurée
+• Wine tasting in Montmartre 🍷
+• French onion soup & escargot
+
+**Budget Estimate:**
+• Daily budget: ₹8,000-12,000
+• Metro day pass: ₹600
+• Museum pass: ₹2,500 (2 days)
+
+**Transportation:**
+• Metro is fastest & cheapest
+• Walking is perfect for sightseeing
+• Uber/taxi for late nights
+
+Bon voyage! 🇫🇷✨`;
+                }
+                
+                if (msg.includes('hotel') || msg.includes('accommodation') || msg.includes('stay')) {
+                    return `🏨 **Hotel & Accommodation Guide**
+
+**Budget Hotels (₹1,000-2,500/night):**
+• OYO Rooms - Clean & reliable
+• Treebo Hotels - Good service
+• RedDoorz - Southeast Asia chain
+
+**Mid-Range Hotels (₹2,500-5,000/night):**
+• Ibis - International standard
+• Lemon Tree - Indian chain
+• Country Inn & Suites
+
+**Luxury Hotels (₹5,000+/night):**
+• Taj Hotels - Premium Indian hospitality
+• Oberoi - Ultra-luxury experience
+• ITC Hotels - Business & leisure
+
+**Booking Tips:**
+• Use MakeMyTrip, Booking.com, or Agoda
+• Book 2-3 weeks in advance for better rates
+• Check reviews and exact location
+• Look for free breakfast/WiFi inclusions
+• Consider homestays for authentic experiences
+
+**What to Check:**
+• Cancellation policy
+• Distance from main attractions
+• Airport/station connectivity
+• Safety of the neighborhood
+
+Need recommendations for a specific city? 🏙️`;
+                }
+                
+                if (msg.includes('budget') || msg.includes('cheap') || msg.includes('money') || msg.includes('cost')) {
+                    return `💰 **Smart Travel Budget Tips**
+
+**Transportation Savings:**
+• Book flights 45-60 days ahead 📅
+• Use budget airlines (IndiGo, SpiceJet)
+• Train travel for domestic trips 🚂
+• Local transport: Buy day passes
+
+**Accommodation Hacks:**
+• Hostels: ₹500-1,500/night 🏠
+• Budget hotels: ₹1,000-2,500/night
+• Homestays: Often cheaper + authentic
+• Book directly for better rates
+
+**Food Budget:**
+• Street food: ₹50-200/meal 🍜
+• Local restaurants: ₹200-500/meal
+• Cooking facilities save money
+• Try local specialties
+
+**Activity Savings:**
+• Free walking tours 🚶‍♂️
+• Public beaches & parks
+• Local festivals & markets
+• Group discounts for attractions
+
+**Money-Saving Apps:**
+• IRCTC for train bookings
+• Ola/Uber for transparent pricing
+• Zomato for restaurant deals
+• Paytm for cashless payments
+
+**Daily Budget Examples:**
+• Backpacker: ₹1,500-2,500
+• Mid-range: ₹3,000-5,000
+• Comfortable: ₹5,000-8,000
+
+Want a specific budget breakdown for your destination? 💡`;
+                }
+                
+                if (msg.includes('plan') || msg.includes('itinerary') || msg.includes('trip')) {
+                    return `📅 **Let's Plan Your Perfect Trip!**
+
+To create your personalized itinerary, please share:
+
+**Essential Details:**
+🎯 **Destination:** Where do you want to go?
+📅 **Duration:** How many days/weeks?
+💰 **Budget:** What's your total budget?
+👥 **Group:** Solo, couple, family, friends?
+
+**Your Interests:**
+🏖️ Beach & relaxation
+🏔️ Adventure & trekking  
+🏛️ Culture & history
+🍽️ Food & culinary experiences
+🛍️ Shopping & nightlife
+📸 Photography & sightseeing
+
+**Travel Style:**
+• Luxury & comfort
+• Mid-range & balanced
+• Budget & backpacking
+• Off-the-beaten-path
+
+**I'll create a detailed plan with:**
+• Day-wise activity schedule
+• Restaurant & food recommendations
+• Transportation between places
+• Accommodation suggestions
+• Local tips & hidden gems
+• Complete budget breakdown
+• Weather & packing advice
+
+**Example:** "Plan a 5-day romantic trip to Kerala for a couple with ₹50,000 budget, interested in backwaters and beaches."
+
+Share your dream destination! ✈️🗺️`;
+                }
+                
+                if (msg.includes('hello') || msg.includes('hi') || msg.includes('hey')) {
+                    return `👋 **Hello! Welcome to TravelEase AI!**
+
+I'm your personal travel assistant, ready to help you plan amazing trips! ✈️
+
+**Popular Services:**
+🗺️ Trip planning & itineraries
+🏨 Hotel & accommodation advice  
+🚗 Transportation guidance
+💰 Budget planning & tips
+🍽️ Restaurant recommendations
+🎯 Activity & attraction suggestions
+🌤️ Weather & best travel times
+
+**Quick Examples:**
+• "Plan a 3-day trip to Goa with ₹15,000"
+• "Best hotels in Mumbai under ₹3,000"
+• "How to travel from Delhi to Manali"
+• "Things to do in Rajasthan in winter"
+
+**Just ask me anything like:**
+"I want to visit [destination] for [duration] with [budget]"
+
+Where would you like to go? 🌟`;
+                }
+                
+                // Default comprehensive response
+                return `🌟 **I'm here to help with your travel plans!**
+
+**Popular Destinations I can help with:**
+🏖️ Goa, Kerala, Andaman & Nicobar
+🏔️ Himachal Pradesh, Uttarakhand, Kashmir
+🏛️ Rajasthan, Agra, Delhi, Mumbai
+🌍 International: Thailand, Dubai, Singapore, Paris
+
+**What I can assist with:**
+• Detailed trip planning & itineraries
+• Budget breakdowns & cost estimates
+• Transportation options & booking tips
+• Hotel & accommodation recommendations
+• Food & restaurant suggestions
+• Local attractions & hidden gems
+• Weather advice & best travel times
+• Packing tips & travel essentials
+
+**Try asking:**
+• "Plan a weekend trip to [city]"
+• "Best places to visit in [state/country]"
+• "How much does a trip to [destination] cost?"
+• "What to pack for [destination] in [season]?"
+
+**Currently trending:** Goa beaches, Kashmir valleys, Kerala backwaters, Rajasthan heritage tours!
+
+What's your dream destination? Let's make it happen! 🚀✨`;
+            }
+        }
+        
+        // Initialize the chat when page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            new TravelEaseChat();
+        });
+    </script>
+</body>
+</html>

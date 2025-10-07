@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Offline Support - TravelEase</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-gradient-to-br from-indigo-50 to-purple-100 min-h-screen">
+    <!-- Header -->
+    <header class="bg-white shadow-sm border-b">
+        <div class="container mx-auto px-4 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-blue-600 rounded-xl flex items-center justify-center">
+                        <i class="fas fa-plane text-white text-lg"></i>
+                    </div>
+                    <h1 class="text-2xl font-bold text-gray-900">TravelEase</h1>
+                </div>
+                <nav class="flex items-center space-x-6">
+                    <a href="index.html.html" class="text-gray-600 hover:text-blue-600 transition-colors">Home</a>
+                    <a href="features-clean.html" class="text-gray-600 hover:text-blue-600 transition-colors">Features</a>
+                    <a href="profile.html" class="text-gray-600 hover:text-blue-600 transition-colors">Profile</a>
+                    <a href="contact.html" class="text-gray-600 hover:text-blue-600 transition-colors">Contact</a>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Connection Status -->
+    <div id="connectionStatus" class="bg-green-500 text-white text-center py-2">
+        <i class="fas fa-wifi mr-2"></i>Online - All features available
+    </div>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-4 py-8">
+        <!-- Feature Header -->
+        <div class="text-center mb-8">
+            <div class="w-20 h-20 bg-indigo-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                <i class="fas fa-wifi-slash text-indigo-600 text-3xl"></i>
+            </div>
+            <h1 class="text-4xl font-bold text-gray-900 mb-2">Offline Support</h1>
+            <p class="text-xl text-gray-600">Access essential travel features even without internet connection</p>
+        </div>
+
+        <div class="max-w-6xl mx-auto">
+            <!-- Offline Status Dashboard -->
+            <div class="bg-white rounded-2xl shadow-lg p-6 mb-8">
+                <h2 class="text-2xl font-bold text-gray-900 mb-6 flex items-center">
+                    <i class="fas fa-download text-blue-600 mr-3"></i>
+                    Offline Content Status
+                </h2>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <div class="text-center p-6 bg-green-50 rounded-xl border-2 border-green-200">
+                        <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <i class="fas fa-map text-green-600 text-2xl"></i>
+                        </div>
+                        <h3 class="font-semibold text-gray-900 mb-2">Maps & Navigation</h3>
+                        <div class="text-green-600 font-bold mb-2">Downloaded</div>
+                        <div class="text-sm text-gray-600">Mumbai Region - 45MB</div>
+                        <button onclick="updateMaps()" class="mt-3 text-green-600 hover:text-green-700 text-sm">
+                            <i class="fas fa-sync-alt mr-1"></i>Update
+                        </button>
+                    </div>
+
+                    <div class="text-center p-6 bg-blue-50 rounded-xl border-2 border-blue-200">
+                        <div class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <i class="fas fa-language text-blue-600 text-2xl"></i>
+                        </div>
+                        <h3 class="font-semibold text-gray-900 mb-2">Translation Data</h3>
+                        <div class="text-blue-600 font-bold mb-2">Cached</div>
+                        <div class="text-sm text-gray-600">Hindi & English - 12MB</div>
+                        <button onclick="downloadLanguages()" class="mt-3 text-blue-600 hover:text-blue-700 text-sm">
+                            <i class="fas fa-plus mr-1"></i>Add More
+                        </button>
+                    </div>
+
+                    <div class="text-center p-6 bg-orange-50 rounded-xl border-2 border-orange-200">
+                        <div class="w-16 h-16 bg-orange-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <i class="fas fa-utensils text-orange-600 text-2xl"></i>
+                        </div>
+                        <h3 class="font-semibold text-gray-900 mb-2">Local Places</h3>
+                        <div class="text-orange-600 font-bold mb-2">Synced</div>
+                        <div class="text-sm text-gray-600">150 locations - 8MB</div>
+                        <button onclick="syncPlaces()" class="mt-3 text-orange-600 hover:text-orange-700 text-sm">
+                            <i class="fas fa-sync mr-1"></i>Sync
+                        </button>
+                    </div>
+
+                    <div class="text-center p-6 bg-purple-50 rounded-xl border-2 border-purple-200">
+                        <div class="w-16 h-16 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <i class="fas fa-phone text-purple-600 text-2xl"></i>
+                        </div>
+                        <h3 class="font-semibold text-gray-900 mb-2">Emergency Contacts</h3>
+                        <div class="text-purple-600 font-bold mb-2">Ready</div>
+                        <div class="text-sm text-gray-600">Always available</div>
+                        <button onclick="viewContacts()" class="mt-3 text-purple-600 hover:text-purple-700 text-sm">
+                            <i class="fas fa-eye mr-1"></i>View
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Offline Maps -->
+            <div class="bg-white rounded-2xl shadow-lg p-6 mb-8">
+                <h2 class="text-2xl font-bold text-gray-900 mb-6 flex items-center">
+                    <i class="fas fa-map-marked-alt text-green-600 mr-3"></i>
+                    Offline Maps & Navigation
+                </h2>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <!-- Map Download Manager -->
+                    <div>
+                        <h3 class="text-lg font-semibold text-gray-800 mb-4">Download Maps</h3>
+                        <div class="space-y-4">
+                            <div class="flex items-center justify-between p-4 bg-gray-50 rounded-xl">
+                                <div>
+                                    <div class="font-medium text-gray-900">Mumbai City Center</div>
+                                    <div class="text-sm text-gray-600">Size: 25MB • Last updated: Today</div>
+                                </div>
+                                <span class="text-green-600 font-semibold">
+                                    <i class="fas fa-check-circle mr-1"></i>Downloaded
+                                </span>
+                            </div>
+                            
+                            <div class="flex items-center justify-between p-4 bg-gray-50 rounded-xl">
+                                <div>
+                                    <div class="font-medium text-gray-900">Mumbai Suburbs</div>
+                                    <div class="text-sm text-gray-600">Size: 35MB • Available for download</div>
+                                </div>
+                                <button onclick="downloadMap('Mumbai Suburbs')" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm">
+                                    <i class="fas fa-download mr-1"></i>Download
+                                </button>
+                            </div>
+                            
+                            <div class="flex items-center justify-between p-4 bg-gray-50 rounded-xl">
+                                <div>
+                                    <div class="font-medium text-gray-900">Mumbai to Pune Route</div>
+                                    <div class="text-sm text-gray-600">Size: 15MB • Highway navigation</div>
+                                </div>
+                                <button onclick="downloadMap('Mumbai to Pune Route')" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm">
+                                    <i class="fas fa-download mr-1"></i>Download
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Current Location & Navigation -->
+                    <div>
+                        <h3 class="text-lg font-semibold text-gray-800 mb-4">Offline Navigation</h3>
+                        <div class="bg-gray-100 rounded-xl p-6 mb-4 text-center">
+                            <div class="w-24 h-24 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                                <i class="fas fa-location-arrow text-blue-600 text-3xl"></i>
+                            </div>
+                            <div class="font-semibold text-gray-900 mb-2">Current Location</div>
+                            <div class="text-gray-600 text-sm">Colaba, Mumbai</div>
+                            <div class="text-gray-600 text-sm">19.0176° N, 72.8562° E</div>
+                        </div>
+                        
+                        <div class="space-y-3">
+                            <button onclick="showOfflineNavigation()" class="w-full bg-green-600 hover:bg-green-700 text-white font-semibold py-3 px-4 rounded-xl transition-colors">
+                                <i class="fas fa-route mr-2"></i>Start Offline Navigation
+                            </button>
+                            <button onclick="saveCurrentLocation()" class="w-full bg-purple-600 hover:bg-purple-700 text-white font-semibold py-3 px-4 rounded-xl transition-colors">
+                                <i class="fas fa-bookmark mr-2"></i>Save Current Location
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Offline Translation -->
+            <div class="bg-white rounded-2xl shadow-lg p-6 mb-8">
+                <h2 class="text-2xl font-bold text-gray-900 mb-6 flex items-center">
+                    <i class="fas fa-comments text-orange-600 mr-3"></i>
+                    Offline Translation
+                </h2>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <div>
+                        <h3 class="text-lg font-semibold text-gray-800 mb-4">Offline Translator</h3>
+                        <div class="space-y-4">
+                            <div>
+                                <label for="offlineInput" class="block text-sm font-medium text-gray-700 mb-2">Text to Translate</label>
+                                <textarea id="offlineInput" placeholder="Enter text (works offline)" 
+                                    class="w-full p-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-orange-500 focus:border-transparent h-24 resize-none"></textarea>
+                            </div>
+                            <div class="flex gap-3">
+                                <select class="flex-1 p-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-orange-500">
+                                    <option>English</option>
+                                    <option>Hindi</option>
+                                    <option>Marathi</option>
+                                </select>
+                                <button onclick="swapLanguages()" class="p-3 border border-gray-300 rounded-xl hover:bg-gray-50">
+                                    <i class="fas fa-exchange-alt"></i>
+                                </button>
+                                <select class="flex-1 p-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-orange-500">
+                                    <option>Hindi</option>
+                                    <option>English</option>
+                                    <option>Marathi</option>
+                                </select>
+                            </div>
+                            <button onclick="translateOffline()" class="w-full bg-orange-600 hover:bg-orange-700 text-white font-semibold py-3 px-6 rounded-xl transition-colors">
+                                <i class="fas fa-language mr-2"></i>Translate Offline
+                            </button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <h3 class="text-lg font-semibold text-gray-800 mb-4">Translation Result</h3>
+                        <div class="bg-gray-50 rounded-xl p-4 mb-4 min-h-[120px]">
+                            <div id="offlineTranslationResult" class="text-gray-500 text-center mt-12">
+                                Offline translation will appear here...
+                            </div>
+                        </div>
+                        
+                        <div class="space-y-3">
+                            <h4 class="font-medium text-gray-800">Pre-downloaded Phrases</h4>
+                            <div class="space-y-2">
+                                <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                                    <span class="text-gray-700">Where is the nearest hospital?</span>
+                                    <button onclick="usePhrase('hospital')" class="text-orange-600 hover:text-orange-700">
+                                        <i class="fas fa-play"></i>
+                                    </button>
+                                </div>
+                                <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                                    <span class="text-gray-700">I need help, please</span>
+                                    <button onclick="usePhrase('help')" class="text-orange-600 hover:text-orange-700">
+                                        <i class="fas fa-play"></i>
+                                    </button>
+                                </div>
+                                <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                                    <span class="text-gray-700">How much does this cost?</span>
+                                    <button onclick="usePhrase('cost')" class="text-orange-600 hover:text-orange-700">
+                                        <i class="fas fa-play"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Saved Data -->
+            <div class="bg-white rounded-2xl shadow-lg p-6">
+                <h2 class="text-2xl font-bold text-gray-900 mb-6 flex items-center">
+                    <i class="fas fa-save text-purple-600 mr-3"></i>
+                    Saved Offline Data
+                </h2>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <!-- Bookmarked Places -->
+                    <div>
+                        <h3 class="text-lg font-semibold text-gray-800 mb-4">Bookmarked Places</h3>
+                        <div class="space-y-3">
+                            <div class="p-3 bg-gray-50 rounded-lg">
+                                <div class="font-medium text-gray-900">Gateway of India</div>
+                                <div class="text-sm text-gray-600">Tourist Attraction • Saved 2 days ago</div>
+                            </div>
+                            <div class="p-3 bg-gray-50 rounded-lg">
+                                <div class="font-medium text-gray-900">Hotel Taj</div>
+                                <div class="text-sm text-gray-600">Accommodation • Saved 3 days ago</div>
+                            </div>
+                            <div class="p-3 bg-gray-50 rounded-lg">
+                                <div class="font-medium text-gray-900">Chhatrapati Shivaji Airport</div>
+                                <div class="text-sm text-gray-600">Transportation • Saved 5 days ago</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Emergency Info -->
+                    <div>
+                        <h3 class="text-lg font-semibold text-gray-800 mb-4">Emergency Information</h3>
+                        <div class="space-y-3">
+                            <div class="p-3 bg-red-50 rounded-lg border border-red-200">
+                                <div class="font-medium text-red-900">Police Emergency</div>
+                                <div class="text-sm text-red-700">100 • Always available</div>
+                            </div>
+                            <div class="p-3 bg-orange-50 rounded-lg border border-orange-200">
+                                <div class="font-medium text-orange-900">Medical Emergency</div>
+                                <div class="text-sm text-orange-700">108 • Always available</div>
+                            </div>
+                            <div class="p-3 bg-blue-50 rounded-lg border border-blue-200">
+                                <div class="font-medium text-blue-900">Tourist Helpline</div>
+                                <div class="text-sm text-blue-700">1363 • Always available</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Offline Storage -->
+                    <div>
+                        <h3 class="text-lg font-semibold text-gray-800 mb-4">Storage Usage</h3>
+                        <div class="space-y-4">
+                            <div>
+                                <div class="flex justify-between text-sm text-gray-600 mb-1">
+                                    <span>Used Storage</span>
+                                    <span>128 MB / 500 MB</span>
+                                </div>
+                                <div class="w-full bg-gray-200 rounded-full h-2">
+                                    <div class="bg-blue-600 h-2 rounded-full" style="width: 25.6%"></div>
+                                </div>
+                            </div>
+                            
+                            <div class="text-sm text-gray-600">
+                                <div class="flex justify-between">
+                                    <span>Maps:</span>
+                                    <span>45 MB</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span>Translations:</span>
+                                    <span>12 MB</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span>Places Data:</span>
+                                    <span>8 MB</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span>User Data:</span>
+                                    <span>63 MB</span>
+                                </div>
+                            </div>
+                            
+                            <button onclick="manageStorage()" class="w-full bg-gray-600 hover:bg-gray-700 text-white font-semibold py-2 px-4 rounded-lg text-sm transition-colors">
+                                <i class="fas fa-cog mr-2"></i>Manage Storage
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Simulate network status
+        let isOnline = navigator.onLine;
+        
+        function updateConnectionStatus() {
+            const statusDiv = document.getElementById('connectionStatus');
+            if (isOnline) {
+                statusDiv.className = 'bg-green-500 text-white text-center py-2';
+                statusDiv.innerHTML = '<i class="fas fa-wifi mr-2"></i>Online - All features available';
+            } else {
+                statusDiv.className = 'bg-red-500 text-white text-center py-2';
+                statusDiv.innerHTML = '<i class="fas fa-wifi-slash mr-2"></i>Offline - Using cached data';
+            }
+        }
+
+        // Listen for network changes
+        window.addEventListener('online', () => {
+            isOnline = true;
+            updateConnectionStatus();
+        });
+
+        window.addEventListener('offline', () => {
+            isOnline = false;
+            updateConnectionStatus();
+        });
+
+        // Initialize
+        updateConnectionStatus();
+
+        // Offline functionality
+        function downloadMap(mapName) {
+            alert(`Downloading ${mapName}... This will take a few minutes.`);
+            // Simulate download progress
+            setTimeout(() => {
+                alert(`${mapName} downloaded successfully!`);
+            }, 2000);
+        }
+
+        function updateMaps() {
+            alert('Checking for map updates... Maps are up to date!');
+        }
+
+        function downloadLanguages() {
+            alert('Opening language pack selection...');
+        }
+
+        function syncPlaces() {
+            alert('Syncing local places data... 150 locations updated!');
+        }
+
+        function viewContacts() {
+            alert('Emergency contacts are always available offline:\n\nPolice: 100\nMedical: 108\nFire: 101\nTourist Helpline: 1363');
+        }
+
+        function showOfflineNavigation() {
+            alert('Offline navigation started! Using downloaded map data for Mumbai region.');
+        }
+
+        function saveCurrentLocation() {
+            alert('Current location saved to bookmarks!\n\nLocation: Colaba, Mumbai\nCoordinates: 19.0176° N, 72.8562° E');
+        }
+
+        function translateOffline() {
+            const inputText = document.getElementById('offlineInput').value;
+            const resultDiv = document.getElementById('offlineTranslationResult');
+            
+            if (!inputText.trim()) {
+                alert('Please enter text to translate');
+                return;
+            }
+
+            // Simulate offline translation
+            resultDiv.innerHTML = '<div class="text-center"><i class="fas fa-spinner fa-spin text-orange-600"></i> Translating offline...</div>';
+            
+            setTimeout(() => {
+                const translatedText = `Hindi Translation: ${inputText} (translated offline)`;
+                resultDiv.innerHTML = `<div class="text-lg text-gray-900 font-medium">${translatedText}</div>`;
+            }, 1000);
+        }
+
+        function swapLanguages() {
+            alert('Languages swapped!');
+        }
+
+        function usePhrase(type) {
+            const phrases = {
+                'hospital': 'निकटतम अस्पताल कहाँ है?',
+                'help': 'मुझे सहायता चाहिए, कृपया',
+                'cost': 'इसकी कीमत कितनी है?'
+            };
+            
+            document.getElementById('offlineTranslationResult').innerHTML = 
+                `<div class="text-lg text-gray-900 font-medium">${phrases[type]}</div>`;
+        }
+
+        function manageStorage() {
+            alert('Storage management options:\n\n• Clear cached data\n• Download more content\n• Optimize storage usage\n\nCurrent usage: 128 MB / 500 MB');
+        }
+    </script>
+</body>
+</html>

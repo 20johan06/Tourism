@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TravelEase AI Integration Test</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .loading {
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-indigo-100 min-h-screen">
+    <div class="container mx-auto px-4 py-8">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <h1 class="text-4xl font-bold text-gray-900 mb-4">
+                <i class="fas fa-brain text-blue-600 mr-3"></i>
+                TravelEase AI Integration Test
+            </h1>
+            <p class="text-gray-600 text-lg">Testing AI backend connectivity and features</p>
+        </div>
+
+        <!-- AI Status Dashboard -->
+        <div class="bg-white rounded-2xl shadow-lg p-6 mb-8">
+            <h2 class="text-2xl font-bold text-gray-900 mb-4">
+                <i class="fas fa-heart-pulse text-green-600 mr-2"></i>
+                AI Backend Status
+            </h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                <div class="bg-gradient-to-r from-green-50 to-emerald-50 rounded-xl p-4 border border-green-200">
+                    <div class="flex items-center justify-between">
+                        <span class="text-green-800 font-medium">Health Status</span>
+                        <div id="health-status" class="w-4 h-4 bg-gray-400 rounded-full"></div>
+                    </div>
+                    <div id="health-text" class="text-green-600 text-sm mt-1">Checking...</div>
+                </div>
+                
+                <div class="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-xl p-4 border border-blue-200">
+                    <div class="flex items-center justify-between">
+                        <span class="text-blue-800 font-medium">Server Type</span>
+                        <i id="server-icon" class="fas fa-cog loading text-blue-600"></i>
+                    </div>
+                    <div id="server-text" class="text-blue-600 text-sm mt-1">Loading...</div>
+                </div>
+                
+                <div class="bg-gradient-to-r from-purple-50 to-violet-50 rounded-xl p-4 border border-purple-200">
+                    <div class="flex items-center justify-between">
+                        <span class="text-purple-800 font-medium">Response Time</span>
+                        <i class="fas fa-clock text-purple-600"></i>
+                    </div>
+                    <div id="response-text" class="text-purple-600 text-sm mt-1">Testing...</div>
+                </div>
+            </div>
+
+            <button onclick="testAIBackend()" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg font-medium transition-colors">
+                <i class="fas fa-sync-alt mr-2"></i>
+                Refresh Status
+            </button>
+        </div>
+
+        <!-- AI Features Test -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <!-- Travel Planner Test -->
+            <div class="bg-white rounded-2xl shadow-lg p-6">
+                <h3 class="text-xl font-bold text-gray-900 mb-4">
+                    <i class="fas fa-route text-blue-600 mr-2"></i>
+                    AI Travel Planner
+                </h3>
+                
+                <div class="mb-4">
+                    <input type="text" id="travel-input" placeholder="Enter travel request (e.g., 'Plan a 3-day trip to Kerala')" 
+                           class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                </div>
+                
+                <button onclick="testTravelPlanner()" class="bg-gradient-to-r from-blue-500 to-indigo-600 text-white px-6 py-3 rounded-lg font-medium hover:shadow-lg transition-all mb-4">
+                    <i class="fas fa-magic mr-2"></i>
+                    Generate Plan
+                </button>
+                
+                <div id="travel-result" class="bg-gray-50 rounded-lg p-4 min-h-[100px] border text-sm">
+                    Click "Generate Plan" to test AI travel planning...
+                </div>
+            </div>
+
+            <!-- Chat Assistant Test -->
+            <div class="bg-white rounded-2xl shadow-lg p-6">
+                <h3 class="text-xl font-bold text-gray-900 mb-4">
+                    <i class="fas fa-comments text-green-600 mr-2"></i>
+                    AI Chat Assistant
+                </h3>
+                
+                <div class="mb-4">
+                    <input type="text" id="chat-input" placeholder="Ask about travel (e.g., 'Best time to visit Rajasthan?')" 
+                           class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent">
+                </div>
+                
+                <button onclick="testChatAssistant()" class="bg-gradient-to-r from-green-500 to-emerald-600 text-white px-6 py-3 rounded-lg font-medium hover:shadow-lg transition-all mb-4">
+                    <i class="fas fa-paper-plane mr-2"></i>
+                    Send Message
+                </button>
+                
+                <div id="chat-result" class="bg-gray-50 rounded-lg p-4 min-h-[100px] border text-sm">
+                    Click "Send Message" to test AI chat assistant...
+                </div>
+            </div>
+
+            <!-- Translation Test -->
+            <div class="bg-white rounded-2xl shadow-lg p-6">
+                <h3 class="text-xl font-bold text-gray-900 mb-4">
+                    <i class="fas fa-language text-purple-600 mr-2"></i>
+                    AI Translation
+                </h3>
+                
+                <div class="mb-4 space-y-3">
+                    <input type="text" id="translate-input" placeholder="Enter text to translate" 
+                           class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent">
+                    <select id="target-language" title="Select target language" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500">
+                        <option value="Hindi">Hindi</option>
+                        <option value="Tamil">Tamil</option>
+                        <option value="Bengali">Bengali</option>
+                        <option value="Spanish">Spanish</option>
+                    </select>
+                </div>
+                
+                <button onclick="testTranslation()" class="bg-gradient-to-r from-purple-500 to-violet-600 text-white px-6 py-3 rounded-lg font-medium hover:shadow-lg transition-all mb-4">
+                    <i class="fas fa-globe mr-2"></i>
+                    Translate
+                </button>
+                
+                <div id="translate-result" class="bg-gray-50 rounded-lg p-4 min-h-[100px] border text-sm">
+                    Click "Translate" to test AI translation...
+                </div>
+            </div>
+
+            <!-- Recommendations Test -->
+            <div class="bg-white rounded-2xl shadow-lg p-6">
+                <h3 class="text-xl font-bold text-gray-900 mb-4">
+                    <i class="fas fa-star text-orange-600 mr-2"></i>
+                    AI Recommendations
+                </h3>
+                
+                <div class="mb-4">
+                    <input type="text" id="location-input" placeholder="Enter destination (e.g., 'Kerala', 'Goa')" 
+                           class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent">
+                </div>
+                
+                <button onclick="testRecommendations()" class="bg-gradient-to-r from-orange-500 to-red-600 text-white px-6 py-3 rounded-lg font-medium hover:shadow-lg transition-all mb-4">
+                    <i class="fas fa-thumbs-up mr-2"></i>
+                    Get Recommendations
+                </button>
+                
+                <div id="recommendations-result" class="bg-gray-50 rounded-lg p-4 min-h-[100px] border text-sm">
+                    Click "Get Recommendations" to test AI recommendations...
+                </div>
+            </div>
+        </div>
+
+        <!-- Integration Status -->
+        <div class="mt-8 bg-gradient-to-r from-indigo-900 to-purple-900 text-white rounded-2xl p-6">
+            <h2 class="text-2xl font-bold mb-4">
+                <i class="fas fa-cogs mr-2"></i>
+                Integration Status
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <h4 class="font-semibold mb-2">Backend Services:</h4>
+                    <ul class="text-sm space-y-1">
+                        <li id="dev-server-status"><i class="fas fa-server mr-2"></i>Dev Server (3004): <span class="text-green-400">✓ Running</span></li>
+                        <li id="ai-server-status"><i class="fas fa-brain mr-2"></i>AI Server: <span class="text-yellow-400">⚠ Testing</span></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-2">Features Ready:</h4>
+                    <ul class="text-sm space-y-1">
+                        <li><i class="fas fa-check-circle text-green-400 mr-2"></i>Authentication System</li>
+                        <li><i class="fas fa-check-circle text-green-400 mr-2"></i>Profile Management</li>
+                        <li><i class="fas fa-check-circle text-green-400 mr-2"></i>Feature Selection UI</li>
+                        <li id="ai-features-status"><i class="fas fa-cog loading mr-2"></i>AI Integration</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // AI Backend URLs
+        const PYTHON_AI_URL = 'http://127.0.0.1:5001/api/ai';
+        const MOCK_AI_URL = 'http://localhost:3005/api/ai';
+        let AI_BASE_URL = MOCK_AI_URL; // Default to mock server
+        
+        // Test AI Backend Health
+        async function testAIBackend() {
+            console.log('🔍 Testing AI backends...');
+            
+            // Try mock server first (more reliable for demo)
+            try {
+                const startTime = Date.now();
+                const response = await fetch(`${MOCK_AI_URL}/health`, {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    }
+                });
+                const responseTime = Date.now() - startTime;
+                
+                if (response.ok) {
+                    AI_BASE_URL = MOCK_AI_URL;
+                    const data = await response.json();
+                    console.log('✅ Using Mock AI Server');
+                    
+                    updateSuccessStatus(data, responseTime, 'Mock Server');
+                    
+                    document.getElementById('ai-server-status').innerHTML = 
+                        '<i class="fas fa-brain mr-2"></i>AI Server (3005): <span class="text-blue-400">✓ Mock Mode</span>';
+                    document.getElementById('ai-features-status').innerHTML = 
+                        '<i class="fas fa-check-circle text-blue-400 mr-2"></i>AI Integration (Demo)';
+                    return;
+                }
+            } catch (mockError) {
+                console.log('⚠️ Mock server not available, trying Python backend...');
+            }
+            
+            // Try Python backend as fallback
+            try {
+                const startTime = Date.now();
+                const response = await fetch(`${PYTHON_AI_URL}/health`, {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    }
+                });
+                const responseTime = Date.now() - startTime;
+                
+                if (response.ok) {
+                    AI_BASE_URL = PYTHON_AI_URL;
+                    const data = await response.json();
+                    console.log('✅ Using Python AI Backend');
+                    
+                    updateSuccessStatus(data, responseTime, 'Python Backend');
+                    
+                    document.getElementById('ai-server-status').innerHTML = 
+                        '<i class="fas fa-brain mr-2"></i>AI Server (5001): <span class="text-green-400">✓ Connected</span>';
+                    document.getElementById('ai-features-status').innerHTML = 
+                        '<i class="fas fa-check-circle text-green-400 mr-2"></i>AI Integration';
+                    return;
+                }
+            } catch (pythonError) {
+                console.log('❌ Python backend not available');
+            }
+            
+            // Both failed
+            console.error('❌ Both AI backends failed');
+            updateErrorStatus();
+        }
+        
+        function updateSuccessStatus(data, responseTime, serverType) {
+            const healthStatus = document.getElementById('health-status');
+            const healthText = document.getElementById('health-text');
+            const responseText = document.getElementById('response-text');
+            const serverText = document.getElementById('server-text');
+            const serverIcon = document.getElementById('server-icon');
+            
+            healthStatus.className = 'w-4 h-4 bg-green-500 rounded-full animate-pulse';
+            healthText.textContent = 'Healthy';
+            responseText.textContent = `${responseTime}ms`;
+            serverText.textContent = serverType;
+            serverIcon.className = 'fas fa-check-circle text-green-600';
+        }
+        
+        function updateErrorStatus() {
+            document.getElementById('health-status').className = 'w-4 h-4 bg-red-500 rounded-full';
+            document.getElementById('health-text').textContent = 'Offline';
+            document.getElementById('response-text').textContent = 'Error';
+            document.getElementById('server-text').textContent = 'Unavailable';
+            document.getElementById('server-icon').className = 'fas fa-exclamation-triangle text-red-600';
+            
+            document.getElementById('ai-server-status').innerHTML = 
+                '<i class="fas fa-brain mr-2"></i>AI Server: <span class="text-red-400">✗ Offline</span>';
+            document.getElementById('ai-features-status').innerHTML = 
+                '<i class="fas fa-times-circle text-red-400 mr-2"></i>AI Integration';
+        }
+        
+        // Test Travel Planner
+        async function testTravelPlanner() {
+            const input = document.getElementById('travel-input').value || 'Plan a 3-day trip to Kerala';
+            const resultDiv = document.getElementById('travel-result');
+            
+            resultDiv.innerHTML = '<i class="fas fa-spinner loading mr-2"></i>Generating travel plan...';
+            
+            try {
+                const response = await fetch(`${AI_BASE_URL}/travel-planner`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ input, preferences: {} })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    resultDiv.innerHTML = `
+                        <div class="space-y-2">
+                            <div class="text-sm text-blue-600 font-medium">✨ ${data.data.model_used}</div>
+                            <div class="text-gray-800 whitespace-pre-line">${data.data.itinerary}</div>
+                        </div>
+                    `;
+                } else {
+                    throw new Error(data.error || 'Travel planning failed');
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="text-red-600"><i class="fas fa-exclamation-triangle mr-2"></i>Error: ${error.message}</div>`;
+            }
+        }
+        
+        // Test Chat Assistant
+        async function testChatAssistant() {
+            const message = document.getElementById('chat-input').value || 'What is the best time to visit Rajasthan?';
+            const resultDiv = document.getElementById('chat-result');
+            
+            resultDiv.innerHTML = '<i class="fas fa-spinner loading mr-2"></i>AI is thinking...';
+            
+            try {
+                const response = await fetch(`${AI_BASE_URL}/chat-assistant`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message, history: [] })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    resultDiv.innerHTML = `
+                        <div class="space-y-2">
+                            <div class="text-sm text-green-600 font-medium">🤖 ${data.data.model_used}</div>
+                            <div class="text-gray-800 whitespace-pre-line">${data.data.response}</div>
+                        </div>
+                    `;
+                } else {
+                    throw new Error(data.error || 'Chat failed');
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="text-red-600"><i class="fas fa-exclamation-triangle mr-2"></i>Error: ${error.message}</div>`;
+            }
+        }
+        
+        // Test Translation
+        async function testTranslation() {
+            const text = document.getElementById('translate-input').value || 'Hello, where is the hospital?';
+            const targetLanguage = document.getElementById('target-language').value;
+            const resultDiv = document.getElementById('translate-result');
+            
+            resultDiv.innerHTML = '<i class="fas fa-spinner loading mr-2"></i>Translating...';
+            
+            try {
+                const response = await fetch(`${AI_BASE_URL}/language-translate`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ text, target_language: targetLanguage })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    resultDiv.innerHTML = `
+                        <div class="space-y-2">
+                            <div class="text-sm text-purple-600 font-medium">🌐 ${data.data.model_used}</div>
+                            <div class="text-gray-800">
+                                <strong>Original:</strong> ${text}<br>
+                                <strong>${targetLanguage}:</strong> ${data.data.translation}
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    throw new Error(data.error || 'Translation failed');
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="text-red-600"><i class="fas fa-exclamation-triangle mr-2"></i>Error: ${error.message}</div>`;
+            }
+        }
+        
+        // Test Recommendations
+        async function testRecommendations() {
+            const location = document.getElementById('location-input').value || 'Kerala';
+            const resultDiv = document.getElementById('recommendations-result');
+            
+            resultDiv.innerHTML = '<i class="fas fa-spinner loading mr-2"></i>Generating recommendations...';
+            
+            try {
+                const response = await fetch(`${AI_BASE_URL}/recommendations`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ location, interests: [], budget: '', duration: '' })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    resultDiv.innerHTML = `
+                        <div class="space-y-2">
+                            <div class="text-sm text-orange-600 font-medium">⭐ ${data.data.model_used}</div>
+                            <div class="text-gray-800 whitespace-pre-line">${data.data.recommendations}</div>
+                        </div>
+                    `;
+                } else {
+                    throw new Error(data.error || 'Recommendations failed');
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="text-red-600"><i class="fas fa-exclamation-triangle mr-2"></i>Error: ${error.message}</div>`;
+            }
+        }
+        
+        // Add Enter key support for inputs
+        document.getElementById('travel-input').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') testTravelPlanner();
+        });
+        
+        document.getElementById('chat-input').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') testChatAssistant();
+        });
+        
+        document.getElementById('translate-input').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') testTranslation();
+        });
+        
+        document.getElementById('location-input').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') testRecommendations();
+        });
+        
+        // Auto-test on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            setTimeout(testAIBackend, 1000);
+        });
+    </script>
+</body>
+</html>

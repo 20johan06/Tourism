@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TravelEase AI - Enhanced Global Travel Assistant</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: white;
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        .back-btn {
+            background: #4285f4;
+            color: white;
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: background 0.3s;
+        }
+
+        .back-btn:hover {
+            background: #3367d6;
+        }
+
+        .chat-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            max-width: 900px;
+            margin: 2rem auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .chat-header {
+            background: linear-gradient(135deg, #4285f4, #34a853);
+            color: white;
+            padding: 1.5rem;
+            text-align: center;
+            position: relative;
+        }
+
+        .chat-header h1 {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            font-size: 1.8rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .ai-status {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+            opacity: 0.9;
+            margin-top: 0.5rem;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #4caf50;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        .quick-suggestions {
+            background: #f8f9fa;
+            padding: 1rem;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .suggestions-title {
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        .suggestion-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .suggestion-chip {
+            background: white;
+            border: 1px solid #e0e0e0;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .suggestion-chip:hover {
+            background: #4285f4;
+            color: white;
+            border-color: #4285f4;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 1rem;
+            height: 450px;
+            overflow-y: auto;
+            background: #f8f9fa;
+        }
+
+        .message {
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+        }
+
+        .message.user {
+            flex-direction: row-reverse;
+        }
+
+        .message-avatar {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            flex-shrink: 0;
+            font-size: 0.9rem;
+        }
+
+        .message.ai .message-avatar {
+            background: linear-gradient(135deg, #4285f4, #34a853);
+        }
+
+        .message.user .message-avatar {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+        }
+
+        .message-content {
+            max-width: 75%;
+            padding: 1.2rem;
+            border-radius: 18px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+            white-space: pre-wrap;
+            line-height: 1.6;
+            position: relative;
+        }
+
+        .message.ai .message-content {
+            background: white;
+            color: #333;
+            border-bottom-left-radius: 4px;
+        }
+
+        .message.user .message-content {
+            background: linear-gradient(135deg, #4285f4, #3367d6);
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+
+        .message-time {
+            font-size: 0.75rem;
+            opacity: 0.7;
+            margin-top: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .message-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .action-btn {
+            background: none;
+            border: 1px solid #e0e0e0;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.75rem;
+            transition: all 0.3s;
+        }
+
+        .action-btn:hover {
+            background: #f0f0f0;
+        }
+
+        .chat-input {
+            padding: 1.5rem;
+            background: white;
+            border-top: 1px solid #e0e0e0;
+            display: flex;
+            gap: 0.75rem;
+            align-items: flex-end;
+        }
+
+        .input-container {
+            flex: 1;
+            position: relative;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 1rem 1.25rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 25px;
+            outline: none;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+            resize: none;
+            min-height: 50px;
+            max-height: 120px;
+            line-height: 1.4;
+        }
+
+        .input-field:focus {
+            border-color: #4285f4;
+        }
+
+        .char-counter {
+            position: absolute;
+            bottom: 0.5rem;
+            right: 1rem;
+            font-size: 0.75rem;
+            color: #666;
+        }
+
+        .send-btn {
+            background: linear-gradient(135deg, #4285f4, #3367d6);
+            color: white;
+            border: none;
+            padding: 1rem;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 55px;
+            height: 55px;
+            box-shadow: 0 4px 12px rgba(66, 133, 244, 0.3);
+        }
+
+        .send-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(66, 133, 244, 0.4);
+        }
+
+        .send-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .typing {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            color: #666;
+            font-style: italic;
+            padding: 1rem;
+            background: white;
+            border-radius: 18px;
+            margin-bottom: 1rem;
+        }
+
+        .typing-dots {
+            display: flex;
+            gap: 0.25rem;
+        }
+
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            background: #4285f4;
+            border-radius: 50%;
+            animation: typing 1.4s infinite;
+        }
+
+        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes typing {
+            0%, 60%, 100% { opacity: 0.3; transform: translateY(0); }
+            30% { opacity: 1; transform: translateY(-10px); }
+        }
+
+        .error-message {
+            background: #ffebee;
+            color: #c62828;
+            padding: 1rem;
+            border-radius: 8px;
+            margin: 1rem;
+            border-left: 4px solid #f44336;
+        }
+
+        .connection-status {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.85rem;
+            padding: 0.5rem 1rem;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+
+        .popular-destinations {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .destination-chip {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 0.5rem;
+            border-radius: 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.85rem;
+        }
+
+        .destination-chip:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+
+        @media (max-width: 768px) {
+            .chat-container {
+                margin: 1rem;
+                height: calc(100vh - 2rem);
+            }
+            
+            .header {
+                padding: 1rem;
+            }
+            
+            .message-content {
+                max-width: 85%;
+            }
+
+            .suggestion-chips {
+                flex-direction: column;
+            }
+
+            .suggestion-chip {
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="logo">
+            <i class="fas fa-plane"></i>
+            TravelEase AI Enhanced
+        </div>
+        <div class="connection-status" id="connectionStatus">
+            <div class="status-dot"></div>
+            <span>Connecting to AI...</span>
+        </div>
+        <a href="index.html.html" class="back-btn">
+            <i class="fas fa-arrow-left"></i>
+            Back to Home
+        </a>
+    </div>
+
+    <div class="chat-container">
+        <div class="chat-header">
+            <h1>
+                <i class="fas fa-robot"></i>
+                Enhanced AI Travel Assistant
+            </h1>
+            <p>Powered by Google Gemini AI - Global destinations, real-time planning, cultural insights</p>
+            <div class="ai-status" id="aiStatus">
+                <div class="status-dot"></div>
+                <span>AI Ready - Ask me about any destination worldwide!</span>
+            </div>
+            
+            <div class="popular-destinations">
+                <div class="destination-chip" onclick="sendSuggestion('Plan a trip to Goa')">🏖️ Goa</div>
+                <div class="destination-chip" onclick="sendSuggestion('Kerala backwaters tour')">🛶 Kerala</div>
+                <div class="destination-chip" onclick="sendSuggestion('Rajasthan palace tour')">🏰 Rajasthan</div>
+                <div class="destination-chip" onclick="sendSuggestion('Thailand beaches')">🏝️ Thailand</div>
+                <div class="destination-chip" onclick="sendSuggestion('Dubai luxury travel')">🏙️ Dubai</div>
+                <div class="destination-chip" onclick="sendSuggestion('Singapore city guide')">🌆 Singapore</div>
+            </div>
+        </div>
+
+        <div class="quick-suggestions">
+            <div class="suggestions-title">💡 Quick Start - Try these examples:</div>
+            <div class="suggestion-chips">
+                <div class="suggestion-chip" onclick="sendSuggestion('Plan a 5-day trip to Kerala with ₹40,000 budget')">Kerala Budget Trip</div>
+                <div class="suggestion-chip" onclick="sendSuggestion('Best time to visit Rajasthan for palaces and culture')">Rajasthan Guide</div>
+                <div class="suggestion-chip" onclick="sendSuggestion('7-day Thailand itinerary for beaches and temples')">Thailand Adventure</div>
+                <div class="suggestion-chip" onclick="sendSuggestion('Mumbai street food and Bollywood experience')">Mumbai Local</div>
+                <div class="suggestion-chip" onclick="sendSuggestion('Solo female travel tips for Europe')">Solo Europe</div>
+                <div class="suggestion-chip" onclick="sendSuggestion('Family vacation to Dubai with kids')">Dubai Family</div>
+            </div>
+        </div>
+
+        <div class="chat-messages" id="chatMessages">
+            <div class="message ai">
+                <div class="message-avatar">🤖</div>
+                <div>
+                    <div class="message-content">🌟 Welcome to TravelEase AI Enhanced! I'm powered by Google Gemini and have comprehensive knowledge of destinations worldwide.
+
+🎯 **What makes me special:**
+• Real-time AI responses for any destination
+• Detailed budget planning and optimization  
+• Cultural insights and local recommendations
+• Multi-language destination support
+• Weather-based travel timing advice
+
+🌍 **I can help with:**
+• Indian destinations: Goa, Kerala, Rajasthan, Himachal, Kashmir, Mumbai, Delhi...
+• International: Thailand, Dubai, Singapore, Japan, Europe, USA, Australia...
+• Budget planning for any range (₹5,000 to ₹5,00,000+)
+• Solo, couple, family, and group travel
+
+**Ready to plan your dream trip? Ask me anything!** ✈️</div>
+                    <div class="message-time">
+                        <i class="fas fa-clock"></i>
+                        <span id="initialTime"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="chat-input">
+            <div class="input-container">
+                <textarea 
+                    class="input-field" 
+                    id="messageInput" 
+                    placeholder="Ask me about any destination... (e.g., 'Plan a 7-day trip to Thailand with ₹60,000 budget for a couple interested in beaches and temples')"
+                    maxlength="1000"
+                    rows="1"
+                ></textarea>
+                <div class="char-counter">
+                    <span id="charCount">0</span>/1000
+                </div>
+            </div>
+            <button class="send-btn" id="sendBtn" title="Send message">
+                <i class="fas fa-paper-plane"></i>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        class EnhancedTravelChat {
+            constructor() {
+                this.chatMessages = document.getElementById('chatMessages');
+                this.messageInput = document.getElementById('messageInput');
+                this.sendBtn = document.getElementById('sendBtn');
+                this.charCount = document.getElementById('charCount');
+                this.connectionStatus = document.getElementById('connectionStatus');
+                this.aiStatus = document.getElementById('aiStatus');
+                
+                this.serverUrl = 'http://localhost:8000'; // Updated port
+                this.isConnected = false;
+                this.messageHistory = [];
+                
+                this.setupEventListeners();
+                this.setInitialTime();
+                this.checkServerConnection();
+                this.setupAutoResize();
+            }
+            
+            setupEventListeners() {
+                this.sendBtn.addEventListener('click', () => this.sendMessage());
+                
+                this.messageInput.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' && !e.shiftKey) {
+                        e.preventDefault();
+                        this.sendMessage();
+                    }
+                });
+                
+                this.messageInput.addEventListener('input', () => {
+                    this.updateCharCount();
+                    this.autoResize();
+                });
+            }
+            
+            setupAutoResize() {
+                this.messageInput.addEventListener('input', () => {
+                    this.messageInput.style.height = 'auto';
+                    this.messageInput.style.height = Math.min(this.messageInput.scrollHeight, 120) + 'px';
+                });
+            }
+            
+            updateCharCount() {
+                const count = this.messageInput.value.length;
+                this.charCount.textContent = count;
+                this.charCount.style.color = count > 900 ? '#f44336' : '#666';
+            }
+            
+            setInitialTime() {
+                const initialTime = document.getElementById('initialTime');
+                initialTime.textContent = new Date().toLocaleTimeString('en-US', {
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+            }
+            
+            async checkServerConnection() {
+                try {
+                    const response = await fetch(`${this.serverUrl}/api/status`);
+                    if (response.ok) {
+                        const data = await response.json();
+                        this.updateConnectionStatus(true, data);
+                    } else {
+                        throw new Error('Server not responding');
+                    }
+                } catch (error) {
+                    console.error('Connection check failed:', error);
+                    this.updateConnectionStatus(false);
+                }
+            }
+            
+            updateConnectionStatus(connected, statusData = null) {
+                this.isConnected = connected;
+                
+                if (connected) {
+                    this.connectionStatus.innerHTML = `
+                        <div class="status-dot" style="background: #4caf50;"></div>
+                        <span>Connected to ${statusData?.model || 'AI Server'}</span>
+                    `;
+                    this.aiStatus.innerHTML = `
+                        <div class="status-dot" style="background: #4caf50;"></div>
+                        <span>Google Gemini AI Ready - Global travel expertise enabled!</span>
+                    `;
+                } else {
+                    this.connectionStatus.innerHTML = `
+                        <div class="status-dot" style="background: #f44336;"></div>
+                        <span>Connecting...</span>
+                    `;
+                    this.aiStatus.innerHTML = `
+                        <div class="status-dot" style="background: #ff9800;"></div>
+                        <span>Attempting to connect to AI server...</span>
+                    `;
+                }
+            }
+            
+            async sendMessage() {
+                const message = this.messageInput.value.trim();
+                if (!message) return;
+                
+                // Add user message
+                this.addMessage(message, 'user');
+                this.messageInput.value = '';
+                this.updateCharCount();
+                this.messageInput.style.height = 'auto';
+                this.sendBtn.disabled = true;
+                
+                // Show typing indicator
+                this.showTyping();
+                
+                try {
+                    const response = await fetch(`${this.serverUrl}/chat`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({ message: message })
+                    });
+                    
+                    if (!response.ok) {
+                        throw new Error(`Server error: ${response.status}`);
+                    }
+                    
+                    const data = await response.json();
+                    
+                    this.hideTyping();
+                    
+                    if (data.success) {
+                        this.addMessage(data.message, 'ai', data.model);
+                        this.updateConnectionStatus(true, { model: data.model });
+                    } else {
+                        throw new Error(data.error || 'AI response failed');
+                    }
+                    
+                } catch (error) {
+                    console.error('Chat error:', error);
+                    this.hideTyping();
+                    this.handleError(error.message);
+                } finally {
+                    this.sendBtn.disabled = false;
+                }
+            }
+            
+            addMessage(content, sender, model = null) {
+                const messageDiv = document.createElement('div');
+                messageDiv.className = `message ${sender}`;
+                
+                const currentTime = new Date().toLocaleTimeString('en-US', {
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+                
+                const avatar = sender === 'ai' ? '🤖' : '👤';
+                const modelInfo = model ? ` • ${model}` : '';
+                
+                messageDiv.innerHTML = `
+                    <div class="message-avatar">${avatar}</div>
+                    <div>
+                        <div class="message-content">${content}</div>
+                        <div class="message-time">
+                            <i class="fas fa-clock"></i>
+                            <span>${currentTime}${modelInfo}</span>
+                        </div>
+                        ${sender === 'ai' ? `
+                            <div class="message-actions">
+                                <button class="action-btn" onclick="copyMessage(this)">
+                                    <i class="fas fa-copy"></i> Copy
+                                </button>
+                                <button class="action-btn" onclick="likeMessage(this)">
+                                    <i class="fas fa-thumbs-up"></i> Helpful
+                                </button>
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+                
+                this.chatMessages.appendChild(messageDiv);
+                this.chatMessages.scrollTop = this.chatMessages.scrollHeight;
+                
+                // Store in history
+                this.messageHistory.push({ content, sender, timestamp: currentTime });
+            }
+            
+            showTyping() {
+                const typingDiv = document.createElement('div');
+                typingDiv.className = 'typing';
+                typingDiv.id = 'typingIndicator';
+                typingDiv.innerHTML = `
+                    <div class="message-avatar">🤖</div>
+                    <div style="display: flex; align-items: center; gap: 0.5rem;">
+                        AI is analyzing your query
+                        <div class="typing-dots">
+                            <div class="typing-dot"></div>
+                            <div class="typing-dot"></div>
+                            <div class="typing-dot"></div>
+                        </div>
+                    </div>
+                `;
+                
+                this.chatMessages.appendChild(typingDiv);
+                this.chatMessages.scrollTop = this.chatMessages.scrollHeight;
+            }
+            
+            hideTyping() {
+                const typingIndicator = document.getElementById('typingIndicator');
+                if (typingIndicator) {
+                    typingIndicator.remove();
+                }
+            }
+            
+            handleError(errorMessage) {
+                const errorDiv = document.createElement('div');
+                errorDiv.className = 'error-message';
+                errorDiv.innerHTML = `
+                    <strong>⚠️ Connection Error</strong><br>
+                    ${errorMessage}<br><br>
+                    <small>
+                        <strong>Troubleshooting:</strong><br>
+                        1. Make sure the AI server is running on port 5000<br>
+                        2. Check your internet connection<br>
+                        3. Try refreshing the page<br>
+                        4. The server may be starting up - please wait a moment
+                    </small>
+                `;
+                
+                this.chatMessages.appendChild(errorDiv);
+                this.chatMessages.scrollTop = this.chatMessages.scrollHeight;
+                
+                this.updateConnectionStatus(false);
+            }
+        }
+        
+        // Global functions for message actions
+        function copyMessage(button) {
+            const messageContent = button.closest('.message').querySelector('.message-content').textContent;
+            navigator.clipboard.writeText(messageContent).then(() => {
+                button.innerHTML = '<i class="fas fa-check"></i> Copied!';
+                setTimeout(() => {
+                    button.innerHTML = '<i class="fas fa-copy"></i> Copy';
+                }, 2000);
+            });
+        }
+        
+        function likeMessage(button) {
+            button.innerHTML = '<i class="fas fa-heart" style="color: #f44336;"></i> Thanks!';
+            button.disabled = true;
+        }
+        
+        function sendSuggestion(suggestion) {
+            const chat = window.travelChat;
+            if (chat) {
+                chat.messageInput.value = suggestion;
+                chat.updateCharCount();
+                chat.sendMessage();
+            }
+        }
+        
+        // Initialize the chat when page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            window.travelChat = new EnhancedTravelChat();
+            
+            // Auto-focus input
+            document.getElementById('messageInput').focus();
+        });
+    </script>
+</body>
+</html>

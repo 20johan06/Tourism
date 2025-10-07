@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TravelEase AI Assistant - Full Chat</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #2563eb;
+            --secondary: #06b6d4;
+            --accent: #e63946;
+            --gray: #f3f4f6;
+            --dark: #22223b;
+        }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', 'Segoe UI', sans-serif; }
+        
+        body { 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); 
+            min-height: 100vh; 
+            display: flex; 
+            flex-direction: column;
+        }
+        
+        .chat-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background: white;
+            box-shadow: 0 0 30px rgba(0,0,0,0.1);
+        }
+        
+        .chat-header {
+            background: var(--primary);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .chat-header h1 {
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+        
+        .chat-header .ai-icon {
+            width: 50px;
+            height: 50px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+        
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background: #f8fafc;
+        }
+        
+        .message {
+            margin-bottom: 15px;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+        }
+        
+        .message.user {
+            flex-direction: row-reverse;
+        }
+        
+        .message-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+        
+        .message.user .message-avatar {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .message.bot .message-avatar {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+        
+        .message-content {
+            max-width: 70%;
+            padding: 15px 20px;
+            border-radius: 18px;
+            line-height: 1.6;
+        }
+        
+        .message.user .message-content {
+            background: var(--primary);
+            color: white;
+            border-bottom-right-radius: 6px;
+        }
+        
+        .message.bot .message-content {
+            background: white;
+            color: var(--dark);
+            border-bottom-left-radius: 6px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .chat-input-area {
+            padding: 20px;
+            background: white;
+            border-top: 1px solid #e2e8f0;
+        }
+        
+        .chat-input-container {
+            display: flex;
+            gap: 12px;
+            align-items: flex-end;
+            max-width: 100%;
+        }
+        
+        .chat-input {
+            flex: 1;
+            padding: 15px 20px;
+            border: 2px solid #e2e8f0;
+            border-radius: 25px;
+            font-size: 16px;
+            resize: none;
+            min-height: 50px;
+            max-height: 120px;
+            font-family: inherit;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+        
+        .chat-input:focus {
+            border-color: var(--primary);
+        }
+        
+        .send-button {
+            width: 50px;
+            height: 50px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            transition: all 0.3s;
+            flex-shrink: 0;
+        }
+        
+        .send-button:hover {
+            background: #1d4ed8;
+            transform: scale(1.05);
+        }
+        
+        .send-button:disabled {
+            background: #94a3b8;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .typing-indicator {
+            display: none;
+            padding: 15px 20px;
+            background: white;
+            border-radius: 18px;
+            border-bottom-left-radius: 6px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            max-width: 70%;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .typing-dots {
+            display: flex;
+            gap: 4px;
+        }
+        
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            background: #94a3b8;
+            border-radius: 50%;
+            animation: typing 1.4s infinite;
+        }
+        
+        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+        
+        @keyframes typing {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-10px); }
+        }
+        
+        .quick-suggestions {
+            display: flex;
+            gap: 10px;
+            padding: 0 20px 20px;
+            flex-wrap: wrap;
+        }
+        
+        .suggestion-chip {
+            background: rgba(37, 99, 235, 0.1);
+            color: var(--primary);
+            border: 1px solid var(--primary);
+            border-radius: 20px;
+            padding: 8px 16px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        
+        .suggestion-chip:hover {
+            background: var(--primary);
+            color: white;
+        }
+        
+        @media (max-width: 768px) {
+            .chat-container { margin: 0; border-radius: 0; }
+            .message-content { max-width: 85%; }
+            .chat-input-container { flex-direction: column; }
+            .send-button { align-self: flex-end; }
+        }
+    </style>
+</head>
+<body>
+    <div class="chat-container">
+        <div class="chat-header">
+            <h1>
+                <div class="ai-icon">🤖</div>
+                TravelEase AI Assistant
+            </h1>
+            <p>Your intelligent travel companion - Ask me anything!</p>
+        </div>
+        
+        <div class="chat-messages" id="chatMessages">
+            <div class="message bot">
+                <div class="message-avatar">🤖</div>
+                <div class="message-content">
+                    <strong>Welcome to TravelEase AI Assistant!</strong><br><br>
+                    I'm here to help you with all your travel needs:<br><br>
+                    🗺️ <strong>Trip Planning:</strong> Destinations, itineraries, recommendations<br>
+                    💰 <strong>Budget Help:</strong> Cost estimates, budget planning<br>
+                    🛡️ <strong>Safety Tips:</strong> Travel safety, health advice<br>
+                    📍 <strong>Local Insights:</strong> Culture, food, attractions<br>
+                    🚨 <strong>Problem Solving:</strong> Flight issues, emergencies<br><br>
+                    What would you like to know about your travels?
+                </div>
+            </div>
+            
+            <div class="message bot typing-indicator" id="typingIndicator">
+                <div class="message-avatar">🤖</div>
+                <div class="message-content">
+                    <div class="typing-dots">
+                        <div class="typing-dot"></div>
+                        <div class="typing-dot"></div>
+                        <div class="typing-dot"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="quick-suggestions">
+            <div class="suggestion-chip" onclick="sendQuickMessage('Plan a 3-day trip to Goa')">Plan a 3-day trip to Goa</div>
+            <div class="suggestion-chip" onclick="sendQuickMessage('Best budget destinations in India')">Best budget destinations</div>
+            <div class="suggestion-chip" onclick="sendQuickMessage('My flight got cancelled, help!')">Flight cancellation help</div>
+            <div class="suggestion-chip" onclick="sendQuickMessage('Safety tips for solo travel')">Solo travel safety</div>
+        </div>
+        
+        <div class="chat-input-area">
+            <div class="chat-input-container">
+                <textarea class="chat-input" id="chatInput" placeholder="Ask me anything about travel..." rows="1"></textarea>
+                <button class="send-button" id="sendButton" onclick="sendMessage()">
+                    <i class="fas fa-paper-plane"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Auto-resize textarea
+        const chatInput = document.getElementById('chatInput');
+        chatInput.addEventListener('input', function() {
+            this.style.height = 'auto';
+            this.style.height = Math.min(this.scrollHeight, 120) + 'px';
+        });
+        
+        // Send message on Enter (but not Shift+Enter)
+        chatInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+            }
+        });
+        
+        function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            
+            if (!message) return;
+            
+            // Add user message
+            addMessage(message, 'user');
+            input.value = '';
+            input.style.height = 'auto';
+            
+            // Show typing indicator
+            showTyping();
+            
+            // Simulate AI response
+            setTimeout(() => {
+                hideTyping();
+                const response = generateResponse(message);
+                addMessage(response, 'bot');
+            }, 1500 + Math.random() * 1000);
+        }
+        
+        function sendQuickMessage(message) {
+            document.getElementById('chatInput').value = message;
+            sendMessage();
+        }
+        
+        function addMessage(content, type) {
+            const messagesContainer = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${type}`;
+            
+            const avatar = document.createElement('div');
+            avatar.className = 'message-avatar';
+            avatar.textContent = type === 'user' ? '👤' : '🤖';
+            
+            const messageContent = document.createElement('div');
+            messageContent.className = 'message-content';
+            messageContent.innerHTML = content;
+            
+            messageDiv.appendChild(avatar);
+            messageDiv.appendChild(messageContent);
+            
+            // Insert before typing indicator
+            const typingIndicator = document.getElementById('typingIndicator');
+            messagesContainer.insertBefore(messageDiv, typingIndicator);
+            
+            // Scroll to bottom
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+        
+        function showTyping() {
+            const typingIndicator = document.getElementById('typingIndicator');
+            typingIndicator.style.display = 'flex';
+            
+            const messagesContainer = document.getElementById('chatMessages');
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+        
+        function hideTyping() {
+            const typingIndicator = document.getElementById('typingIndicator');
+            typingIndicator.style.display = 'none';
+        }
+        
+        function generateResponse(message) {
+            const msg = message.toLowerCase();
+            
+            if (msg.includes('hello') || msg.includes('hi') || msg.includes('hey')) {
+                return '👋 <strong>Hello!</strong> I\'m your TravelEase AI Assistant. I\'m here to help you plan amazing trips! What destination are you thinking about?';
+            }
+            
+            if (msg.includes('goa')) {
+                return '🏖️ <strong>Goa Trip Planning</strong><br><br><strong>3-Day Goa Itinerary:</strong><br><br><strong>Day 1:</strong> North Goa<br>• Baga Beach & Calangute Beach<br>• Water sports and beach activities<br>• Evening at Anjuna Flea Market<br><br><strong>Day 2:</strong> South Goa<br>• Colva Beach (peaceful and clean)<br>• Visit Basilica of Bom Jesus<br>• Explore Panjim city<br><br><strong>Day 3:</strong> Adventure & Culture<br>• Dudhsagar Falls (if monsoon season)<br>• Spice plantation tour<br>• Beach sunset at Palolem<br><br><strong>Budget:</strong> ₹3,000-5,000 per person<br><strong>Best time:</strong> October to March';
+            }
+            
+            if (msg.includes('budget')) {
+                return '💰 <strong>Budget Travel Tips for India</strong><br><br><strong>Best Budget Destinations:</strong><br>🏞️ <strong>Himachal Pradesh:</strong> Manali, Kasol (₹1,500-2,500/day)<br>🏖️ <strong>Goa:</strong> Off-season rates (₹2,000-3,000/day)<br>🏰 <strong>Rajasthan:</strong> Jaipur, Udaipur (₹2,500-4,000/day)<br>⛰️ <strong>Uttarakhand:</strong> Rishikesh, Nainital (₹1,800-2,800/day)<br><br><strong>Money-Saving Tips:</strong><br>• Book trains in advance<br>• Stay in hostels or budget hotels<br>• Eat at local dhabas<br>• Travel during shoulder seasons<br>• Use public transport';
+            }
+            
+            if (msg.includes('flight') && (msg.includes('cancel') || msg.includes('help'))) {
+                return '✈️ <strong>Flight Cancellation - Immediate Action Plan</strong><br><br><strong>Step 1: Contact Airline</strong><br>• Call customer service immediately<br>• Use airline\'s mobile app<br>• Visit airport counter if nearby<br><br><strong>Step 2: Know Your Rights</strong><br>• Domestic flights: Full refund or rebooking<br>• International: Check airline policy<br>• EU flights: €250-600 compensation possible<br><br><strong>Step 3: Document Everything</strong><br>• Screenshot cancellation notice<br>• Keep all receipts<br>• Note additional expenses<br><br><strong>Step 4: Alternative Options</strong><br>• Ask for rebooking on partner airlines<br>• Consider nearby airports<br>• Check bus/train alternatives<br><br>Need help with a specific airline?';
+            }
+            
+            if (msg.includes('safety') || msg.includes('solo')) {
+                return '🛡️ <strong>Solo Travel Safety Guide</strong><br><br><strong>Before You Go:</strong><br>• Research destination thoroughly<br>• Share itinerary with family/friends<br>• Get travel insurance<br>• Keep digital copies of documents<br><br><strong>While Traveling:</strong><br>• Trust your instincts<br>• Avoid isolated areas at night<br>• Keep emergency contacts handy<br>• Stay in well-reviewed accommodations<br><br><strong>For Women Travelers:</strong><br>• Dress according to local customs<br>• Avoid sharing accommodation details<br>• Use official transport services<br>• Connect with other female travelers<br><br><strong>Emergency Contacts:</strong><br>• Police: 100<br>• Tourist Helpline: 1363<br>• Women Helpline: 181';
+            }
+            
+            // Default response
+            return `🤖 <strong>Thanks for your question!</strong><br><br>I understand you're asking about: "<em>${message}</em>"<br><br>I'm here to help with:<br><br>🗺️ <strong>Trip planning</strong> and destination guides<br>💰 <strong>Budget advice</strong> and cost estimates<br>🛡️ <strong>Safety tips</strong> and travel guidance<br>✈️ <strong>Problem solving</strong> for travel issues<br>🎯 <strong>Local insights</strong> and recommendations<br><br>Could you provide more specific details about what you need help with? I'm ready to assist! 😊`;
+        }
+        
+        // Focus input on load
+        window.onload = function() {
+            document.getElementById('chatInput').focus();
+        };
+    </script>
+</body>
+</html>

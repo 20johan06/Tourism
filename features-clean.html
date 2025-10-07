@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TravelEase - Choose Your Features</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .feature-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+        
+        .fade-in {
+            animation: fadeInUp 0.6s ease-out forwards;
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .modal-enter {
+            animation: modalSlideIn 0.3s ease-out;
+        }
+        
+        @keyframes modalSlideIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-indigo-50 via-white to-purple-50 min-h-screen">
+    <!-- Header -->
+    <header class="bg-white shadow-sm border-b">
+        <div class="container mx-auto px-4 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-blue-600 rounded-xl flex items-center justify-center">
+                        <i class="fas fa-plane text-white text-lg"></i>
+                    </div>
+                    <h1 class="text-2xl font-bold text-gray-900">TravelEase</h1>
+                </div>
+                <nav class="hidden md:flex items-center space-x-6">
+                    <a href="index.html.html" class="text-gray-600 hover:text-blue-600 transition-colors">Home</a>
+                    <a href="#" class="text-blue-600 font-medium">Features</a>
+                    <a href="profile.html" class="text-gray-600 hover:text-blue-600 transition-colors">Profile</a>
+                    <a href="contact.html" class="text-gray-600 hover:text-blue-600 transition-colors">Contact</a>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-4 py-12">
+        <!-- Title Section -->
+        <div class="text-center mb-12 fade-in">
+            <h1 class="text-4xl md:text-5xl font-bold text-gray-900 mb-4">
+                Choose Your Travel Features
+            </h1>
+            <p class="text-xl text-gray-600 max-w-3xl mx-auto mb-2">
+                Enhance your travel experience with our powerful features. Select any feature to learn more about how it can transform your travel experience.
+            </p>
+            <p class="text-lg text-gray-500">
+                Click on any feature to learn more about how it can transform your travel experience
+            </p>
+        </div>
+        
+        <!-- Features Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 max-w-7xl mx-auto">
+            <!-- AI-Powered Travel Planner -->
+            <div class="feature-card bg-white rounded-2xl p-8 shadow-lg cursor-pointer fade-in" onclick="openFeatureModal('ai-planner')" style="animation-delay: 0.1s">
+                <div class="flex flex-col items-center text-center">
+                    <div class="w-16 h-16 bg-blue-100 rounded-2xl flex items-center justify-center mb-6">
+                        <i class="fas fa-robot text-blue-600 text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-900 mb-3">AI-Powered Travel Planner</h3>
+                    <p class="text-gray-600 text-sm leading-relaxed">Personalized itineraries for every traveler.</p>
+                </div>
+            </div>
+
+            <!-- Emergency Services Integration -->
+            <div class="feature-card bg-white rounded-2xl p-8 shadow-lg cursor-pointer fade-in" onclick="openFeatureModal('emergency')" style="animation-delay: 0.2s">
+                <div class="flex flex-col items-center text-center">
+                    <div class="w-16 h-16 bg-blue-100 rounded-2xl flex items-center justify-center mb-6">
+                        <i class="fas fa-ambulance text-blue-600 text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-900 mb-3">Emergency Services Integration</h3>
+                    <p class="text-gray-600 text-sm leading-relaxed">Direct police, ambulance, fire connect.</p>
+                </div>
+            </div>
+
+            <!-- Offline Support -->
+            <div class="feature-card bg-white rounded-2xl p-8 shadow-lg cursor-pointer fade-in" onclick="openFeatureModal('offline')" style="animation-delay: 0.3s">
+                <div class="flex flex-col items-center text-center">
+                    <div class="w-16 h-16 bg-blue-100 rounded-2xl flex items-center justify-center mb-6">
+                        <i class="fas fa-wifi text-blue-600 text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-900 mb-3">Offline Support</h3>
+                    <p class="text-gray-600 text-sm leading-relaxed">Maps and contacts available offline.</p>
+                </div>
+            </div>
+
+            <!-- Multi-Language & Accessibility -->
+            <div class="feature-card bg-white rounded-2xl p-8 shadow-lg cursor-pointer fade-in" onclick="openFeatureModal('language')" style="animation-delay: 0.4s">
+                <div class="flex flex-col items-center text-center">
+                    <div class="w-16 h-16 bg-blue-100 rounded-2xl flex items-center justify-center mb-6">
+                        <i class="fas fa-language text-blue-600 text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-900 mb-3">Multi-Language & Accessibility</h3>
+                    <p class="text-gray-600 text-sm leading-relaxed">Regional Indian languages, voice commands.</p>
+                </div>
+            </div>
+
+            <!-- Digital Travel Diary -->
+            <div class="feature-card bg-white rounded-2xl p-8 shadow-lg cursor-pointer fade-in" onclick="openFeatureModal('diary')" style="animation-delay: 0.5s">
+                <div class="flex flex-col items-center text-center">
+                    <div class="w-16 h-16 bg-blue-100 rounded-2xl flex items-center justify-center mb-6">
+                        <i class="fas fa-book-open text-blue-600 text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-900 mb-3">Digital Travel Diary</h3>
+                    <p class="text-gray-600 text-sm leading-relaxed">Auto-creates memory book from photos & locations.</p>
+                </div>
+            </div>
+
+            <!-- Currency Converter & Budget Helper -->
+            <div class="feature-card bg-white rounded-2xl p-8 shadow-lg cursor-pointer fade-in" onclick="openFeatureModal('budget')" style="animation-delay: 0.6s">
+                <div class="flex flex-col items-center text-center">
+                    <div class="w-16 h-16 bg-blue-100 rounded-2xl flex items-center justify-center mb-6">
+                        <i class="fas fa-dollar-sign text-blue-600 text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-900 mb-3">Currency Converter & Budget Helper</h3>
+                    <p class="text-gray-600 text-sm leading-relaxed">Real-time exchange + expense tracking.</p>
+                </div>
+            </div>
+
+            <!-- AI Travel Assistant -->
+            <div class="feature-card bg-white rounded-2xl p-8 shadow-lg cursor-pointer fade-in" onclick="openFeatureModal('assistant')" style="animation-delay: 0.7s">
+                <div class="flex flex-col items-center text-center">
+                    <div class="w-16 h-16 bg-blue-100 rounded-2xl flex items-center justify-center mb-6">
+                        <i class="fas fa-comments text-blue-600 text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-900 mb-3">AI Travel Assistant (Chatbot)</h3>
+                    <p class="text-gray-600 text-sm leading-relaxed">Ask anything about your trip.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Call to Action -->
+        <div class="text-center mt-16 fade-in" style="animation-delay: 0.8s">
+            <div class="bg-white rounded-2xl p-8 shadow-lg max-w-2xl mx-auto">
+                <h2 class="text-2xl font-bold text-gray-900 mb-4">
+                    Ready to Start Planning?
+                </h2>
+                <p class="text-gray-600 mb-6">
+                    Combine multiple features for the ultimate travel experience.
+                </p>
+                <button class="px-8 py-3 bg-gradient-to-r from-blue-500 to-indigo-600 text-white font-semibold rounded-xl hover:shadow-lg transform hover:-translate-y-0.5 transition-all duration-200 focus:outline-none focus:ring-4 focus:ring-blue-300"
+                        onclick="window.location.href='index.html.html'">
+                    Get Started Now
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <!-- Feature Modal -->
+    <div id="featureModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4 hidden" onclick="closeFeatureModal()">
+        <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl modal-enter" onclick="event.stopPropagation()">
+            <!-- Modal content will be dynamically inserted here -->
+        </div>
+    </div>
+
+    <script>
+        // Feature modal functions
+        function openFeatureModal(featureId) {
+            const modal = document.getElementById('featureModal');
+            const modalContent = modal.querySelector('.bg-white');
+            
+            // Feature details
+            const featureData = {
+                'ai-planner': {
+                    title: 'AI-Powered Travel Planner',
+                    subtitle: 'Smart Planning, Perfect Trips',
+                    description: 'Our advanced AI analyzes your preferences, budget, and travel style to create personalized itineraries that perfectly match your needs.',
+                    features: [
+                        'Tell us your travel preferences and interests',
+                        'AI analyzes thousands of options and reviews', 
+                        'Get a personalized itinerary in seconds',
+                        'Continuously optimized during your trip'
+                    ],
+                    icon: 'fas fa-robot',
+                    action: 'Test AI Planner'
+                },
+                'emergency': {
+                    title: 'Emergency Services Integration',
+                    subtitle: 'Stay Safe Anywhere',
+                    description: 'Instant access to emergency services with GPS location sharing and multilingual support for international travel.',
+                    features: [
+                        'Direct police, ambulance, fire connections',
+                        'GPS location sharing with emergency contacts',
+                        'Multilingual emergency communication',
+                        'Offline emergency contact storage'
+                    ],
+                    icon: 'fas fa-ambulance',
+                    action: 'Access Emergency Services'
+                },
+                'offline': {
+                    title: 'Offline Support',
+                    subtitle: 'Never Lose Connection',
+                    description: 'Download essential travel information before your trip and access it even without internet connection.',
+                    features: [
+                        'Offline maps and navigation',
+                        'Essential contact information',
+                        'Downloaded itineraries and bookings',
+                        'Emergency information cache'
+                    ],
+                    icon: 'fas fa-wifi',
+                    action: 'Setup Offline Mode'
+                },
+                'language': {
+                    title: 'Multi-Language & Accessibility',
+                    subtitle: 'Travel in Your Language',
+                    description: 'Experience travel planning in multiple regional Indian languages with voice command accessibility features.',
+                    features: [
+                        'Support for regional Indian languages',
+                        'Voice command functionality',
+                        'Text-to-speech for accessibility',
+                        'Easy language switching'
+                    ],
+                    icon: 'fas fa-language',
+                    action: 'Choose Language'
+                },
+                'diary': {
+                    title: 'Digital Travel Diary',
+                    subtitle: 'Capture Every Memory',
+                    description: 'Automatically create beautiful memory books from your photos and locations with smart organization.',
+                    features: [
+                        'Auto-creation from photos & GPS data',
+                        'Beautiful memory book layouts',
+                        'Add notes and rate experiences',
+                        'Export as PDF or photo album'
+                    ],
+                    icon: 'fas fa-book-open',
+                    action: 'Start Your Diary'
+                },
+                'budget': {
+                    title: 'Currency Converter & Budget Helper',
+                    subtitle: 'Smart Money Management',
+                    description: 'Real-time currency conversion with intelligent expense tracking and budget management tools.',
+                    features: [
+                        'Real-time currency exchange rates',
+                        'Smart expense categorization',
+                        'Budget alerts and notifications',
+                        'Detailed spending analytics'
+                    ],
+                    icon: 'fas fa-dollar-sign',
+                    action: 'Manage Budget'
+                },
+                'assistant': {
+                    title: 'AI Travel Assistant',
+                    subtitle: 'Your 24/7 Travel Companion',
+                    description: '24/7 intelligent chatbot providing instant answers about destinations, weather, customs, and local attractions.',
+                    features: [
+                        'Ask anything about your destination',
+                        'Weather and local condition updates',
+                        'Restaurant and attraction recommendations',
+                        'Available in multiple languages'
+                    ],
+                    icon: 'fas fa-comments',
+                    action: 'Chat with Assistant'
+                }
+            };
+            
+            const feature = featureData[featureId];
+            if (!feature) return;
+            
+            modalContent.innerHTML = `
+                <!-- Modal Header -->
+                <div class="flex items-center justify-between p-6 border-b border-gray-200">
+                    <div class="flex items-center space-x-4">
+                        <div class="w-16 h-16 bg-blue-100 rounded-2xl flex items-center justify-center">
+                            <i class="${feature.icon} text-blue-600 text-2xl"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-2xl font-bold text-gray-900">${feature.title}</h2>
+                            <p class="text-blue-600 font-medium">${feature.subtitle}</p>
+                        </div>
+                    </div>
+                    <button onclick="closeFeatureModal()" class="p-2 hover:bg-gray-100 rounded-full transition-colors">
+                        <i class="fas fa-times text-gray-500 text-xl"></i>
+                    </button>
+                </div>
+                
+                <!-- Modal Content -->
+                <div class="p-6">
+                    <p class="text-gray-700 text-lg mb-6">${feature.description}</p>
+                    
+                    <div class="bg-blue-50 rounded-xl p-6 mb-6">
+                        <h3 class="font-bold text-gray-900 mb-4 flex items-center">
+                            <i class="fas fa-cog text-blue-600 mr-2"></i>
+                            How It Works
+                        </h3>
+                        <div class="space-y-3">
+                            ${feature.features.map((item, index) => `
+                                <div class="flex items-start space-x-3">
+                                    <div class="w-6 h-6 bg-blue-600 text-white rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0 mt-0.5">
+                                        ${index + 1}
+                                    </div>
+                                    <p class="text-gray-700">${item}</p>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Modal Footer -->
+                <div class="flex items-center justify-between p-6 border-t border-gray-200">
+                    <button onclick="closeFeatureModal()" class="px-6 py-2 text-gray-600 hover:text-gray-800 font-medium transition-colors rounded-lg">
+                        Cancel
+                    </button>
+                    <button onclick="applyFeature('${featureId}')" class="px-8 py-3 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-xl transition-all duration-200 transform hover:-translate-y-0.5 hover:shadow-lg">
+                        ${feature.action}
+                    </button>
+                </div>
+            `;
+            
+            modal.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeFeatureModal() {
+            const modal = document.getElementById('featureModal');
+            modal.classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+
+        function applyFeature(featureId) {
+            closeFeatureModal();
+            
+            // Navigate to dedicated feature pages
+            switch(featureId) {
+                case 'ai-planner':
+                    window.location.href = 'ai-travel-planner.html';
+                    break;
+                case 'emergency':
+                    window.location.href = 'emergency-services.html';
+                    break;
+                case 'offline':
+                    window.location.href = 'offline-support.html';
+                    break;
+                case 'language':
+                    window.location.href = 'language-accessibility.html';
+                    break;
+                case 'diary':
+                    window.location.href = 'digital-diary.html';
+                    break;
+                case 'budget':
+                    window.location.href = 'budget-helper.html';
+                    break;
+                case 'assistant':
+                    window.location.href = 'ai-chat-assistant.html';
+                    break;
+                default:
+                    window.location.href = 'index.html.html';
+            }
+        }
+
+        // Close modal when clicking outside
+        document.addEventListener('click', function(event) {
+            if (event.target.id === 'featureModal') {
+                closeFeatureModal();
+            }
+        });
+
+        // Close modal with Escape key
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                closeFeatureModal();
+            }
+        });
+    </script>
+</body>
+</html>

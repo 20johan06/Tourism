@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TravelEase - Choose Your Features</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .feature-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            transform: translateY(0);
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        }
+        
+        .apply-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .apply-btn:hover {
+            background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+        
+        .apply-btn:active {
+            transform: translateY(0);
+        }
+        
+        .feature-icon {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .animate-fade-in-up {
+            animation: fadeInUp 0.6s ease-out forwards;
+        }
+        
+        .animate-delay-1 { animation-delay: 0.1s; }
+        .animate-delay-2 { animation-delay: 0.2s; }
+        .animate-delay-3 { animation-delay: 0.3s; }
+        .animate-delay-4 { animation-delay: 0.4s; }
+        .animate-delay-5 { animation-delay: 0.5s; }
+        .animate-delay-6 { animation-delay: 0.6s; }
+        .animate-delay-7 { animation-delay: 0.7s; }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 min-h-screen">
+    <!-- Header Section -->
+    <div class="container mx-auto px-4 py-12">
+        <div class="text-center mb-16">
+            <div class="inline-flex items-center justify-center w-20 h-20 rounded-full gradient-bg mb-6 shadow-lg">
+                <i class="fas fa-magic text-3xl text-white"></i>
+            </div>
+            <h1 class="text-5xl font-bold text-gray-900 mb-4">
+                Choose Your Travel Features
+            </h1>
+            <p class="text-xl text-gray-600 max-w-3xl mx-auto leading-relaxed">
+                Select the features that will enhance your travel experience. Each feature is designed to make your journey smoother, safer, and more enjoyable.
+            </p>
+        </div>
+
+        <!-- Features Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-8 max-w-7xl mx-auto">
+            
+            <!-- AI-Powered Travel Planner -->
+            <div class="feature-card bg-white rounded-3xl p-8 shadow-lg border border-gray-100 opacity-0 animate-fade-in-up animate-delay-1">
+                <div class="flex items-center mb-6">
+                    <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-100 to-indigo-100 flex items-center justify-center mr-4">
+                        <i class="fas fa-robot text-2xl feature-icon"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-2xl font-bold text-gray-900 mb-1">AI Travel Planner</h3>
+                        <div class="flex items-center text-sm text-blue-600">
+                            <i class="fas fa-sparkles mr-1"></i>
+                            <span>AI-Powered</span>
+                        </div>
+                    </div>
+                </div>
+                <p class="text-gray-600 mb-8 leading-relaxed">
+                    Get personalized travel itineraries created by advanced AI. Input your preferences, budget, and dates to receive detailed day-by-day plans with local insights and recommendations.
+                </p>
+                <button onclick="applyFeature('ai-planner')" class="apply-btn w-full py-4 px-6 text-white font-semibold rounded-xl text-lg">
+                    <i class="fas fa-magic mr-2"></i>
+                    Apply Feature
+                </button>
+            </div>
+
+            <!-- Emergency Services Integration -->
+            <div class="feature-card bg-white rounded-3xl p-8 shadow-lg border border-gray-100 opacity-0 animate-fade-in-up animate-delay-2">
+                <div class="flex items-center mb-6">
+                    <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-red-100 to-pink-100 flex items-center justify-center mr-4">
+                        <i class="fas fa-shield-alt text-2xl text-red-500"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-2xl font-bold text-gray-900 mb-1">Emergency Services</h3>
+                        <div class="flex items-center text-sm text-red-600">
+                            <i class="fas fa-heart-pulse mr-1"></i>
+                            <span>Safety First</span>
+                        </div>
+                    </div>
+                </div>
+                <p class="text-gray-600 mb-8 leading-relaxed">
+                    Direct access to police, ambulance, and fire services with one-touch calling. Includes automatic location sharing and emergency contact notifications for your safety.
+                </p>
+                <button onclick="applyFeature('emergency-services')" class="apply-btn w-full py-4 px-6 text-white font-semibold rounded-xl text-lg">
+                    <i class="fas fa-shield-alt mr-2"></i>
+                    Apply Feature
+                </button>
+            </div>
+
+            <!-- Offline Support -->
+            <div class="feature-card bg-white rounded-3xl p-8 shadow-lg border border-gray-100 opacity-0 animate-fade-in-up animate-delay-3">
+                <div class="flex items-center mb-6">
+                    <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-green-100 to-emerald-100 flex items-center justify-center mr-4">
+                        <i class="fas fa-wifi text-2xl text-green-500"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-2xl font-bold text-gray-900 mb-1">Offline Support</h3>
+                        <div class="flex items-center text-sm text-green-600">
+                            <i class="fas fa-download mr-1"></i>
+                            <span>No Internet Required</span>
+                        </div>
+                    </div>
+                </div>
+                <p class="text-gray-600 mb-8 leading-relaxed">
+                    Access maps, contacts, and essential travel information even without internet connectivity. Perfect for remote destinations and international travel.
+                </p>
+                <button onclick="applyFeature('offline-support')" class="apply-btn w-full py-4 px-6 text-white font-semibold rounded-xl text-lg">
+                    <i class="fas fa-download mr-2"></i>
+                    Apply Feature
+                </button>
+            </div>
+
+            <!-- Multi-Language & Accessibility -->
+            <div class="feature-card bg-white rounded-3xl p-8 shadow-lg border border-gray-100 opacity-0 animate-fade-in-up animate-delay-4">
+                <div class="flex items-center mb-6">
+                    <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-purple-100 to-violet-100 flex items-center justify-center mr-4">
+                        <i class="fas fa-language text-2xl text-purple-500"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-2xl font-bold text-gray-900 mb-1">Multi-Language Support</h3>
+                        <div class="flex items-center text-sm text-purple-600">
+                            <i class="fas fa-globe mr-1"></i>
+                            <span>15+ Languages</span>
+                        </div>
+                    </div>
+                </div>
+                <p class="text-gray-600 mb-8 leading-relaxed">
+                    Support for regional Indian languages including Hindi, Tamil, Bengali, Telugu, and more. Features voice commands and screen reader compatibility.
+                </p>
+                <button onclick="applyFeature('multi-language')" class="apply-btn w-full py-4 px-6 text-white font-semibold rounded-xl text-lg">
+                    <i class="fas fa-language mr-2"></i>
+                    Apply Feature
+                </button>
+            </div>
+
+            <!-- Digital Travel Diary -->
+            <div class="feature-card bg-white rounded-3xl p-8 shadow-lg border border-gray-100 opacity-0 animate-fade-in-up animate-delay-5">
+                <div class="flex items-center mb-6">
+                    <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-orange-100 to-red-100 flex items-center justify-center mr-4">
+                        <i class="fas fa-book text-2xl text-orange-500"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-2xl font-bold text-gray-900 mb-1">Digital Travel Diary</h3>
+                        <div class="flex items-center text-sm text-orange-600">
+                            <i class="fas fa-camera mr-1"></i>
+                            <span>Auto-Generated</span>
+                        </div>
+                    </div>
+                </div>
+                <p class="text-gray-600 mb-8 leading-relaxed">
+                    Automatically creates beautiful memory books from your photos and locations. Organize your travel experiences with smart photo tagging and story generation.
+                </p>
+                <button onclick="applyFeature('digital-diary')" class="apply-btn w-full py-4 px-6 text-white font-semibold rounded-xl text-lg">
+                    <i class="fas fa-book mr-2"></i>
+                    Apply Feature
+                </button>
+            </div>
+
+            <!-- Currency Converter & Budget Helper -->
+            <div class="feature-card bg-white rounded-3xl p-8 shadow-lg border border-gray-100 opacity-0 animate-fade-in-up animate-delay-6">
+                <div class="flex items-center mb-6">
+                    <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-teal-100 to-cyan-100 flex items-center justify-center mr-4">
+                        <i class="fas fa-coins text-2xl text-teal-500"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-2xl font-bold text-gray-900 mb-1">Budget Helper</h3>
+                        <div class="flex items-center text-sm text-teal-600">
+                            <i class="fas fa-chart-line mr-1"></i>
+                            <span>Smart Tracking</span>
+                        </div>
+                    </div>
+                </div>
+                <p class="text-gray-600 mb-8 leading-relaxed">
+                    Real-time currency conversion and intelligent expense tracking. Set budgets, track spending, and get alerts to help you stay within your travel budget.
+                </p>
+                <button onclick="applyFeature('budget-helper')" class="apply-btn w-full py-4 px-6 text-white font-semibold rounded-xl text-lg">
+                    <i class="fas fa-coins mr-2"></i>
+                    Apply Feature
+                </button>
+            </div>
+
+            <!-- AI Travel Assistant (Chatbot) -->
+            <div class="feature-card bg-white rounded-3xl p-8 shadow-lg border border-gray-100 opacity-0 animate-fade-in-up animate-delay-7">
+                <div class="flex items-center mb-6">
+                    <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-indigo-100 to-blue-100 flex items-center justify-center mr-4">
+                        <i class="fas fa-comments text-2xl text-indigo-500"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-2xl font-bold text-gray-900 mb-1">AI Travel Assistant</h3>
+                        <div class="flex items-center text-sm text-indigo-600">
+                            <i class="fas fa-brain mr-1"></i>
+                            <span>24/7 Available</span>
+                        </div>
+                    </div>
+                </div>
+                <p class="text-gray-600 mb-8 leading-relaxed">
+                    Chat with our intelligent assistant for instant travel advice, recommendations, and problem-solving. Available 24/7 in multiple languages with local expertise.
+                </p>
+                <button onclick="applyFeature('ai-assistant')" class="apply-btn w-full py-4 px-6 text-white font-semibold rounded-xl text-lg">
+                    <i class="fas fa-comments mr-2"></i>
+                    Apply Feature
+                </button>
+            </div>
+
+        </div>
+
+        <!-- Call to Action Section -->
+        <div class="text-center mt-20">
+            <div class="bg-white rounded-3xl p-12 shadow-xl max-w-4xl mx-auto border border-gray-100">
+                <div class="inline-flex items-center justify-center w-16 h-16 rounded-full gradient-bg mb-6">
+                    <i class="fas fa-rocket text-2xl text-white"></i>
+                </div>
+                <h2 class="text-3xl font-bold text-gray-900 mb-4">
+                    Ready to Transform Your Travel Experience?
+                </h2>
+                <p class="text-lg text-gray-600 mb-8 max-w-2xl mx-auto">
+                    Each feature is designed to work seamlessly together, creating a comprehensive travel companion that adapts to your needs and preferences.
+                </p>
+                <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                    <button onclick="applyAllFeatures()" class="gradient-bg text-white px-8 py-4 rounded-xl font-semibold text-lg hover:shadow-lg transition-all duration-300 hover:-translate-y-1">
+                        <i class="fas fa-check-double mr-2"></i>
+                        Apply All Features
+                    </button>
+                    <button onclick="viewDemo()" class="bg-gray-100 text-gray-700 px-8 py-4 rounded-xl font-semibold text-lg hover:bg-gray-200 transition-all duration-300">
+                        <i class="fas fa-play mr-2"></i>
+                        View Demo
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success Modal -->
+    <div id="successModal" class="fixed inset-0 bg-black bg-opacity-50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl p-8 max-w-md w-full mx-4 shadow-2xl transform transition-all duration-300 scale-95" id="modalContent">
+            <div class="text-center">
+                <div class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-green-100 mb-6">
+                    <i class="fas fa-check text-3xl text-green-500"></i>
+                </div>
+                <h3 class="text-2xl font-bold text-gray-900 mb-4" id="modalTitle">Feature Applied!</h3>
+                <p class="text-gray-600 mb-8" id="modalMessage">Your feature has been successfully activated and is ready to use.</p>
+                <div class="flex gap-4">
+                    <button onclick="navigateToFeature()" class="gradient-bg text-white px-6 py-3 rounded-xl font-semibold flex-1 hover:shadow-lg transition-all">
+                        <i class="fas fa-arrow-right mr-2"></i>
+                        Go to Feature
+                    </button>
+                    <button onclick="closeModal()" class="bg-gray-100 text-gray-700 px-6 py-3 rounded-xl font-semibold flex-1 hover:bg-gray-200 transition-all">
+                        Stay Here
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentFeature = '';
+        
+        // Feature configuration
+        const features = {
+            'ai-planner': {
+                name: 'AI Travel Planner',
+                url: '/ai-planner.html',
+                message: 'Your AI-powered travel planner is ready! Create personalized itineraries with advanced AI assistance.'
+            },
+            'emergency-services': {
+                name: 'Emergency Services',
+                url: '/emergency-services.html',
+                message: 'Emergency services are now active. You have instant access to police, ambulance, and fire services.'
+            },
+            'offline-support': {
+                name: 'Offline Support',
+                url: '/offline-support.html',
+                message: 'Offline features are downloading... You\'ll be able to access maps and contacts without internet.'
+            },
+            'multi-language': {
+                name: 'Multi-Language Support',
+                url: '/language-settings.html',
+                message: 'Multi-language support is active! Choose your preferred language and accessibility options.'
+            },
+            'digital-diary': {
+                name: 'Digital Travel Diary',
+                url: '/digital-diary.html',
+                message: 'Your digital travel diary is ready! Start capturing and organizing your travel memories.'
+            },
+            'budget-helper': {
+                name: 'Budget Helper',
+                url: '/budget-helper.html',
+                message: 'Budget tracking is active! Set your budget and start tracking your travel expenses.'
+            },
+            'ai-assistant': {
+                name: 'AI Travel Assistant',
+                url: '/ai-assistant.html',
+                message: 'Your AI travel assistant is online! Ask questions and get instant travel advice 24/7.'
+            }
+        };
+
+        function applyFeature(featureId) {
+            currentFeature = featureId;
+            const feature = features[featureId];
+            
+            // Update modal content
+            document.getElementById('modalTitle').textContent = feature.name + ' Applied!';
+            document.getElementById('modalMessage').textContent = feature.message;
+            
+            // Show modal with animation
+            const modal = document.getElementById('successModal');
+            const modalContent = document.getElementById('modalContent');
+            
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            
+            // Animate modal appearance
+            setTimeout(() => {
+                modalContent.classList.remove('scale-95');
+                modalContent.classList.add('scale-100');
+            }, 10);
+            
+            // Add feature activation animation to the card
+            const cards = document.querySelectorAll('.feature-card');
+            const clickedCard = event.target.closest('.feature-card');
+            
+            if (clickedCard) {
+                clickedCard.style.transform = 'translateY(-8px) scale(1.02)';
+                clickedCard.style.boxShadow = '0 25px 50px -12px rgba(102, 126, 234, 0.4)';
+                
+                setTimeout(() => {
+                    clickedCard.style.transform = 'translateY(-8px)';
+                    clickedCard.style.boxShadow = '0 25px 50px -12px rgba(0, 0, 0, 0.25)';
+                }, 200);
+            }
+
+            // Simulate feature activation (in real app, this would make API calls)
+            console.log(`Activating feature: ${feature.name}`);
+        }
+
+        function applyAllFeatures() {
+            currentFeature = 'all';
+            document.getElementById('modalTitle').textContent = 'All Features Applied!';
+            document.getElementById('modalMessage').textContent = 'Congratulations! All travel features are now active and ready to enhance your journey.';
+            
+            const modal = document.getElementById('successModal');
+            const modalContent = document.getElementById('modalContent');
+            
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            
+            setTimeout(() => {
+                modalContent.classList.remove('scale-95');
+                modalContent.classList.add('scale-100');
+            }, 10);
+            
+            // Animate all cards
+            const cards = document.querySelectorAll('.feature-card');
+            cards.forEach((card, index) => {
+                setTimeout(() => {
+                    card.style.transform = 'translateY(-8px) scale(1.02)';
+                    card.style.boxShadow = '0 25px 50px -12px rgba(102, 126, 234, 0.4)';
+                    
+                    setTimeout(() => {
+                        card.style.transform = 'translateY(-8px)';
+                        card.style.boxShadow = '0 25px 50px -12px rgba(0, 0, 0, 0.25)';
+                    }, 200);
+                }, index * 100);
+            });
+
+            console.log('Activating all features');
+        }
+
+        function navigateToFeature() {
+            closeModal();
+            
+            if (currentFeature === 'all') {
+                // Navigate to dashboard or main features page
+                window.location.href = '/dashboard.html';
+            } else {
+                const feature = features[currentFeature];
+                if (feature) {
+                    // In a real application, you would navigate to the actual feature page
+                    // For demo purposes, we'll navigate to the AI test page if it's an AI feature
+                    if (currentFeature.includes('ai')) {
+                        window.location.href = 'http://localhost:3005/ai-integration-test-fixed.html';
+                    } else {
+                        // For other features, you could navigate to specific pages
+                        console.log(`Navigating to: ${feature.url}`);
+                        // window.location.href = feature.url;
+                        
+                        // For demo, show an alert
+                        alert(`Feature "${feature.name}" is ready! In a real app, you would be redirected to ${feature.url}`);
+                    }
+                }
+            }
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('successModal');
+            const modalContent = document.getElementById('modalContent');
+            
+            modalContent.classList.remove('scale-100');
+            modalContent.classList.add('scale-95');
+            
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }, 300);
+        }
+
+        function viewDemo() {
+            // Navigate to the AI integration test page
+            window.location.href = 'http://localhost:3005/ai-integration-test-fixed.html';
+        }
+
+        // Close modal when clicking outside
+        document.getElementById('successModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+
+        // Keyboard navigation
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape' && !document.getElementById('successModal').classList.contains('hidden')) {
+                closeModal();
+            }
+        });
+
+        // Add smooth scrolling for better UX
+        document.addEventListener('DOMContentLoaded', function() {
+            // Animate cards on scroll (intersection observer)
+            const observerOptions = {
+                threshold: 0.1,
+                rootMargin: '0px 0px -50px 0px'
+            };
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.style.opacity = '1';
+                        entry.target.style.transform = 'translateY(0)';
+                    }
+                });
+            }, observerOptions);
+
+            // Observe all feature cards
+            document.querySelectorAll('.feature-card').forEach(card => {
+                observer.observe(card);
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,62 @@
+{
+  "name": "travelease-gemini-integration",
+  "version": "1.0.0",
+  "description": "Complete Gemini AI integration for TravelEase tourism project",
+  "main": "gemini-ai/services/geminiService.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node dev-server.js",
+    "test": "node test-gemini-integration.js",
+    "demo": "python -m http.server 8080",
+    "install-deps": "npm install",
+    "setup": "node setup-gemini.js"
+  },
+  "keywords": [
+    "gemini-ai",
+    "google-ai",
+    "travel",
+    "tourism",
+    "chatbot",
+    "ai-integration",
+    "nodejs",
+    "javascript"
+  ],
+  "author": "TravelEase Development Team",
+  "license": "MIT",
+  "dependencies": {
+    "@google/generative-ai": "^0.2.1",
+    "express": "^4.18.2",
+    "cors": "^2.8.5",
+    "dotenv": "^16.0.3"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.1"
+  },
+  "engines": {
+    "node": ">=14.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "your-repo-url-here"
+  },
+  "bugs": {
+    "url": "your-repo-url-here/issues"
+  },
+  "homepage": "your-repo-url-here#readme",
+  "geminiConfig": {
+    "supportedModels": [
+      "gemini-1.5-flash",
+      "gemini-1.5-pro",
+      "text-embedding-004"
+    ],
+    "features": [
+      "chat",
+      "text-generation",
+      "image-analysis",
+      "code-generation",
+      "embeddings",
+      "streaming"
+    ],
+    "version": "v1.0.0"
+  }
+}

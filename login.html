@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login & Signup | TravelEase</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            background: linear-gradient(120deg, #232526 0%, #3498db 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .auth-wrapper {
+            background: rgba(255,255,255,0.12);
+            box-shadow: 0 8px 32px rgba(44,62,80,0.18);
+            border-radius: 24px;
+            padding: 2.5rem 2.5rem 1.5rem 2.5rem;
+            max-width: 400px;
+            width: 100%;
+            text-align: center;
+            backdrop-filter: blur(8px);
+        }
+        .brand {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #3498db;
+            margin-bottom: 1.2rem;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+        .auth-wrapper h2 {
+            margin-bottom: 1.2rem;
+            color: #232526;
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+        .auth-wrapper form {
+            margin-bottom: 0.5rem;
+        }
+        .auth-wrapper input {
+            width: 100%;
+            padding: 0.8rem;
+            margin-bottom: 1rem;
+            border: 1px solid #b2bec3;
+            border-radius: 10px;
+            font-size: 1rem;
+            background: rgba(255,255,255,0.7);
+            transition: border 0.2s;
+        }
+        .auth-wrapper input:focus {
+            border-color: #3498db;
+            outline: none;
+        }
+        .auth-wrapper .btn {
+            width: 100%;
+            padding: 0.9rem;
+            background: linear-gradient(90deg, #3498db, #232526);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-bottom: 1rem;
+            font-size: 1.05rem;
+            box-shadow: 0 2px 8px rgba(44,62,80,0.10);
+            transition: background 0.3s, transform 0.3s;
+        }
+        .auth-wrapper .btn:hover {
+            background: linear-gradient(90deg, #232526, #3498db);
+            transform: scale(1.03);
+        }
+        .auth-wrapper p {
+            font-size: 0.97rem;
+            color: #232526;
+        }
+        .auth-wrapper a {
+            color: #3498db;
+            text-decoration: underline;
+            cursor: pointer;
+            font-weight: 500;
+        }
+        .back-link {
+            text-align: right;
+            margin-bottom: 1rem;
+        }
+        .back-link a {
+            font-size: 0.9rem;
+            color: #3498db;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        .back-link a:hover {
+            text-decoration: underline;
+        }
+        .hidden {
+            display: none;
+        }
+        @media (max-width: 500px) {
+            .auth-wrapper {
+                padding: 1.2rem 0.5rem;
+                max-width: 98vw;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="auth-wrapper" id="loginBox">
+        <div class="brand"><i class="fas fa-globe-americas"></i> TravelEase</div>
+        <div class="back-link">
+            <a href="index.html.html">← Back to Home</a>
+        </div>
+        <h2>Login</h2>
+        <form onsubmit="handleLogin(event)">
+            <input type="text" id="emailOrMobile" placeholder="Email or Mobile Number" required>
+            <input type="password" placeholder="Password" required>
+            <button type="submit" class="btn">Login</button>
+        </form>
+        <p>Don't have an account? <a id="showSignup">Sign Up</a></p>
+    </div>
+    <div class="auth-wrapper hidden" id="signupBox">
+        <div class="brand"><i class="fas fa-globe-americas"></i> TravelEase</div>
+        <div class="back-link">
+            <a href="index.html.html">← Back to Home</a>
+        </div>
+        <h2>Sign Up</h2>
+        <form onsubmit="handleSignup(event)">
+            <input type="text" placeholder="Name" required>
+            <input type="email" placeholder="Email" required>
+            <input type="tel" placeholder="Mobile" required>
+            <input type="password" placeholder="Password" required>
+            <button type="submit" class="btn">Sign Up</button>
+        </form>
+        <p>Already have an account? <a id="showLogin">Login</a></p>
+    </div>
+    <script>
+        const loginBox = document.getElementById('loginBox');
+        const signupBox = document.getElementById('signupBox');
+        const API_BASE_URL = 'http://localhost:3004/api/auth';
+        
+        // Toggle between login and signup forms
+        document.getElementById('showSignup').onclick = function() {
+            loginBox.classList.add('hidden');
+            signupBox.classList.remove('hidden');
+        };
+        
+        document.getElementById('showLogin').onclick = function() {
+            signupBox.classList.add('hidden');
+            loginBox.classList.remove('hidden');
+        };
+        
+        // Helper function to show loading state
+        function setLoading(button, isLoading) {
+            if (isLoading) {
+                button.disabled = true;
+                button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+            } else {
+                button.disabled = false;
+                button.innerHTML = button.dataset.originalText || 'Submit';
+            }
+        }
+        
+        // Helper function to show error messages
+        function showError(message) {
+            alert('Error: ' + message);
+        }
+        
+        // Helper function to show success messages
+        function showSuccess(message) {
+            alert('Success: ' + message);
+        }
+        
+        // Handle user login
+        async function handleLogin(event) {
+            event.preventDefault();
+            const form = event.target;
+            const button = form.querySelector('button');
+            button.dataset.originalText = button.innerHTML;
+            
+            // Get form data
+            const email = form.querySelector('#emailOrMobile').value;
+            const password = form.querySelector('input[type="password"]').value;
+            
+            setLoading(button, true);
+            
+            try {
+                // First try to check if server is available
+                let serverAvailable = false;
+                try {
+                    const testResponse = await fetch(API_BASE_URL.replace('/api/auth', ''), {
+                        method: 'GET',
+                        signal: AbortSignal.timeout(3000) // 3 second timeout
+                    });
+                    serverAvailable = testResponse.ok;
+                } catch (testError) {
+                    console.log('Server not available, using offline mode');
+                    serverAvailable = false;
+                }
+                
+                if (serverAvailable) {
+                    // Try server login
+                    const response = await fetch(`${API_BASE_URL}/login`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            email: email,
+                            password: password
+                        })
+                    });
+                    
+                    const data = await response.json();
+                    
+                    if (data.status === 'success') {
+                        // Store the JWT token in localStorage
+                        localStorage.setItem('authToken', data.data.token);
+                        localStorage.setItem('user', JSON.stringify(data.data.user));
+                        
+                        showSuccess('Login successful! Redirecting...');
+                        
+                        // Immediate redirect to main page
+                        setTimeout(() => {
+                            window.location.replace('index.html.html');
+                        }, 1000);
+                    } else {
+                        showError(data.message || 'Login failed');
+                        console.error('Login failed:', data);
+                    }
+                } else {
+                    // Use offline mode
+                    const users = JSON.parse(localStorage.getItem('offlineUsers') || '[]');
+                    const user = users.find(u => (u.email === email || u.mobile === email) && u.password === password);
+                    
+                    if (!user) {
+                        showError('Invalid email/mobile or password. Please check your credentials or sign up first.');
+                        return;
+                    }
+                    
+                    // Generate fake token
+                    const token = 'offline_token_' + Date.now();
+                    localStorage.setItem('authToken', token);
+                    localStorage.setItem('user', JSON.stringify(user));
+                    
+                    showSuccess(`Welcome back ${user.name}! Login successful.`);
+                    
+                    // Immediate redirect to main page
+                    setTimeout(() => {
+                        window.location.replace('index.html.html');
+                    }, 1000);
+                }
+            } catch (error) {
+                console.error('Login error:', error);
+                
+                // Fallback to offline mode if server error
+                try {
+                    const users = JSON.parse(localStorage.getItem('offlineUsers') || '[]');
+                    const user = users.find(u => (u.email === email || u.mobile === email) && u.password === password);
+                    
+                    if (!user) {
+                        showError('Invalid email/mobile or password. Please check your credentials or sign up first.');
+                        return;
+                    }
+                    
+                    const token = 'offline_token_' + Date.now();
+                    localStorage.setItem('authToken', token);
+                    localStorage.setItem('user', JSON.stringify(user));
+                    
+                    showSuccess(`Welcome back ${user.name}! Login successful (offline mode).`);
+                    
+                    setTimeout(() => {
+                        window.location.replace('index.html.html');
+                    }, 1000);
+                } catch (offlineError) {
+                    showError('Login failed: ' + offlineError.message);
+                }
+            } finally {
+                setLoading(button, false);
+            }
+        }
+        
+        // Handle user registration
+        async function handleSignup(event) {
+            event.preventDefault();
+            const form = event.target;
+            const button = form.querySelector('button');
+            button.dataset.originalText = button.innerHTML;
+            
+            // Get form data
+            const name = form.querySelector('input[type="text"]').value;
+            const email = form.querySelector('input[type="email"]').value;
+            const mobile = form.querySelector('input[type="tel"]').value;
+            const password = form.querySelector('input[type="password"]').value;
+            
+            // Basic client-side validation
+            if (password.length < 6) {
+                showError('Password must be at least 6 characters long');
+                return;
+            }
+            
+            setLoading(button, true);
+            
+            try {
+                // First try to check if server is available
+                let serverAvailable = false;
+                try {
+                    const testResponse = await fetch(API_BASE_URL.replace('/api/auth', ''), {
+                        method: 'GET',
+                        signal: AbortSignal.timeout(3000) // 3 second timeout
+                    });
+                    serverAvailable = testResponse.ok;
+                } catch (testError) {
+                    console.log('Server not available, using offline mode');
+                    serverAvailable = false;
+                }
+                
+                if (serverAvailable) {
+                    // Try server signup
+                    const response = await fetch(`${API_BASE_URL}/signup`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            name: name,
+                            email: email,
+                            mobile: mobile,
+                            password: password
+                        })
+                    });
+                    
+                    const data = await response.json();
+                    
+                    if (data.status === 'success') {
+                        // Store the JWT token in localStorage
+                        localStorage.setItem('authToken', data.data.token);
+                        localStorage.setItem('user', JSON.stringify(data.data.user));
+                        
+                        showSuccess('Account created successfully! Redirecting to TravelEase...');
+                        
+                        // Redirect to main page after short delay
+                        setTimeout(() => {
+                            window.location.href = 'index.html.html';
+                        }, 1500);
+                    } else {
+                        showError(data.message || 'Registration failed');
+                    }
+                } else {
+                    // Use offline mode
+                    const users = JSON.parse(localStorage.getItem('offlineUsers') || '[]');
+                    const existingUser = users.find(user => user.email === email);
+                    
+                    if (existingUser) {
+                        showError('User with this email already exists');
+                        return;
+                    }
+                    
+                    const newUser = {
+                        _id: Date.now(),
+                        name: name,
+                        email: email,
+                        mobile: mobile,
+                        password: password, // In real app, this would be hashed
+                        profilePicture: '/uploads/default-avatar.png',
+                        createdAt: new Date().toISOString()
+                    };
+                    
+                    users.push(newUser);
+                    localStorage.setItem('offlineUsers', JSON.stringify(users));
+                    
+                    // Generate fake token
+                    const token = 'offline_token_' + Date.now();
+                    localStorage.setItem('authToken', token);
+                    localStorage.setItem('user', JSON.stringify(newUser));
+                    
+                    showSuccess(`Welcome ${newUser.name}! Account created successfully in offline mode. Redirecting to TravelEase...`);
+                    
+                    // Redirect to main page after short delay
+                    setTimeout(() => {
+                        window.location.href = 'index.html.html';
+                    }, 1500);
+                }
+            } catch (error) {
+                console.error('Signup error:', error);
+                
+                // Fallback to offline mode if server error
+                try {
+                    const users = JSON.parse(localStorage.getItem('offlineUsers') || '[]');
+                    const existingUser = users.find(user => user.email === email);
+                    
+                    if (existingUser) {
+                        showError('User with this email already exists');
+                        return;
+                    }
+                    
+                    const newUser = {
+                        _id: Date.now(),
+                        name: name,
+                        email: email,
+                        mobile: mobile,
+                        password: password,
+                        profilePicture: '/uploads/default-avatar.png',
+                        createdAt: new Date().toISOString()
+                    };
+                    
+                    users.push(newUser);
+                    localStorage.setItem('offlineUsers', JSON.stringify(users));
+                    
+                    const token = 'offline_token_' + Date.now();
+                    localStorage.setItem('authToken', token);
+                    localStorage.setItem('user', JSON.stringify(newUser));
+                    
+                    showSuccess(`Welcome ${newUser.name}! Account created successfully in offline mode. Redirecting to TravelEase...`);
+                    
+                    setTimeout(() => {
+                        window.location.href = 'index.html.html';
+                    }, 1500);
+                } catch (offlineError) {
+                    showError('Registration failed: ' + offlineError.message);
+                }
+            } finally {
+                setLoading(button, false);
+            }
+        }
+        
+        // Check if user is already logged in
+        document.addEventListener('DOMContentLoaded', function() {
+            const token = localStorage.getItem('authToken');
+            const user = localStorage.getItem('user');
+            
+            if (token && user) {
+                // User is already logged in, redirect to main page
+                window.location.href = 'index.html.html';
+            }
+        });
+    </script>
+</body>
+</html>
